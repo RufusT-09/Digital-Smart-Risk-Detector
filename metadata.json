@@ -1,0 +1,6 @@
+{
+  "name": "GOTCHA",
+  "description": "Don't Just Click. Understand Before You Agree. An AI-powered digital decision awareness assistant that analyzes contracts, terms, privacy policies, costs, and permissions with verified original-clause evidence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
