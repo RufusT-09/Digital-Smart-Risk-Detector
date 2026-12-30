@@ -35,6 +35,47 @@ export interface AnalysisIndicator {
   group: string;
 }
 
+<<<<<<< HEAD
+=======
+export type RiskFactorKey =
+  | 'urgency_pressure'
+  | 'unknown_sender'
+  | 'credential_request'
+  | 'suspicious_payment'
+  | 'fake_claims'
+  | 'emotional_manipulation';
+
+export type FactorStatus = 'detected' | 'not_detected' | 'uncertain';
+
+export interface RiskFactorBreakdown {
+  key: RiskFactorKey;
+  label: string;
+  status: FactorStatus;
+  raw_points: number;
+  contribution_points: number;
+  max_points: number;
+  share_percent: number;
+  reason: string;
+  evidence: string[];
+}
+
+export interface RiskScoreAdjustment {
+  id: string;
+  label: string;
+  points: number;
+}
+
+export interface RiskScoreExplanation {
+  overall_score: number;
+  risk_level: RiskLevel;
+  rationale: string;
+  score_adjustments: RiskScoreAdjustment[];
+  factors: RiskFactorBreakdown[];
+  detected_warnings: string[];
+  uncertain_items: string[];
+}
+
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 export interface AnalysisResult {
   risk_score: number;
   risk_level: RiskLevel;
@@ -50,6 +91,10 @@ export interface AnalysisResult {
   warning_signs: string[];
   recommendation: string;
   uncertainty_note?: string;
+<<<<<<< HEAD
+=======
+  risk_breakdown?: RiskScoreExplanation;
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   input_language?: LangCode;
   explanation_language?: LangCode;
 }
@@ -71,6 +116,10 @@ export interface ScanRecord {
   warning_signs: string[];
   recommendation: string;
   context: Record<string, unknown> | null;
+<<<<<<< HEAD
+=======
+  risk_breakdown?: RiskScoreExplanation;
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   created_at: string;
 }
 

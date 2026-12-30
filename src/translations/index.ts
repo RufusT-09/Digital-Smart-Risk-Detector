@@ -156,6 +156,30 @@ export interface Translations {
     notDetected: string;
     excerpt: string;
     whySuspicious: string;
+<<<<<<< HEAD
+=======
+    explainTitle: string;
+    explainSubtitle: string;
+    whyScoreTitle: string;
+    factorBreakdownTitle: string;
+    statusDetected: string;
+    statusNotDetected: string;
+    statusUncertain: string;
+    pointsSuffix: string;
+    qualitativeLabel: string;
+    shareOfScore: string;
+    reconciliationTitle: string;
+    factorSubtotal: string;
+    finalTotal: string;
+    detectedWarningsTitle: string;
+    noDetectedWarnings: string;
+    uncertainInfoTitle: string;
+    bandLow: string;
+    bandMedium: string;
+    bandHigh: string;
+    showBreakdown: string;
+    hideBreakdown: string;
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   };
   scanner: {
     title: string;
@@ -511,6 +535,30 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       notDetected: 'Not detected',
       excerpt: 'Relevant text',
       whySuspicious: 'Why this matters',
+<<<<<<< HEAD
+=======
+      explainTitle: 'Explainable AI Risk Score',
+      explainSubtitle: 'Transparent breakdown of how each detected factor contributed to the 0–100 estimate.',
+      whyScoreTitle: 'Why this score was assigned',
+      factorBreakdownTitle: 'Factor-by-factor contribution',
+      statusDetected: 'Detected',
+      statusNotDetected: 'Not detected',
+      statusUncertain: 'Uncertain',
+      pointsSuffix: 'pts',
+      qualitativeLabel: 'Tracked',
+      shareOfScore: 'of factor weight',
+      reconciliationTitle: 'Score calculation breakdown',
+      factorSubtotal: 'Factor subtotal',
+      finalTotal: 'Final risk score',
+      detectedWarningsTitle: 'Detected warning signs',
+      noDetectedWarnings: 'No specific scam warning signs matched inside the submitted content.',
+      uncertainInfoTitle: 'Uncertain / unverified information',
+      bandLow: 'LOW (0–33)',
+      bandMedium: 'MEDIUM (34–67)',
+      bandHigh: 'HIGH (68–100)',
+      showBreakdown: 'Show breakdown',
+      hideBreakdown: 'Hide breakdown',
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
     },
     scanner: {
       title: 'Screenshot Scanner',
@@ -851,6 +899,30 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       notDetected: 'கண்டறியப்படவில்லை',
       excerpt: 'தொடர்புடைய உரை',
       whySuspicious: 'ஏன் கவனம் தேவை',
+<<<<<<< HEAD
+=======
+      explainTitle: 'விளக்கக்கூடிய AI ஆபத்து மதிப்பெண்',
+      explainSubtitle: '0–100 மதிப்பீட்டிற்கு ஒவ்வொரு காரணியும் எவ்வாறு பங்களித்தது என்பதற்கான வெளிப்படையான பகுப்பு.',
+      whyScoreTitle: 'இந்த மதிப்பெண் வழங்கப்பட்ட காரணம்',
+      factorBreakdownTitle: 'காரணி வாரியான பங்களிப்பு',
+      statusDetected: 'கண்டறியப்பட்டது',
+      statusNotDetected: 'கண்டறியப்படவில்லை',
+      statusUncertain: 'உறுதியற்றது',
+      pointsSuffix: 'புள்ளி',
+      qualitativeLabel: 'கவனிக்கப்பட்டது',
+      shareOfScore: 'காரணி எடையில்',
+      reconciliationTitle: 'மதிப்பெண் கணக்கீட்டு சுருக்கம்',
+      factorSubtotal: 'காரணிகள் கூட்டுத்தொகை',
+      finalTotal: 'இறுதி ஆபத்து மதிப்பெண்',
+      detectedWarningsTitle: 'கண்டறியப்பட்ட எச்சரிக்கை அறிகுறிகள்',
+      noDetectedWarnings: 'உள்ளிட்ட உள்ளடக்கத்தில் குறிப்பிட்ட மோசடி அறிகுறிகள் பொருந்தவில்லை.',
+      uncertainInfoTitle: 'உறுதிப்படுத்த முடியாத தகவல்கள்',
+      bandLow: 'குறைவு (0–33)',
+      bandMedium: 'நடுத்தரம் (34–67)',
+      bandHigh: 'அதிகம் (68–100)',
+      showBreakdown: 'பகுப்பைக் காட்டு',
+      hideBreakdown: 'பகுப்பை மறை',
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
     },
     scanner: {
       title: 'ஸ்கிரீன்ஷாட் ஸ்கேனர்',
@@ -1176,6 +1248,30 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       notDetected: 'नहीं पाया गया',
       excerpt: 'संबंधित अंश',
       whySuspicious: 'यह क्यों महत्वपूर्ण है',
+<<<<<<< HEAD
+=======
+      explainTitle: 'समझाने योग्य AI जोखिम स्कोर',
+      explainSubtitle: '0–100 के अनुमान में प्रत्येक कारक का कितना योगदान है, इसका पारदर्शी विवरण।',
+      whyScoreTitle: 'यह स्कोर क्यों दिया गया',
+      factorBreakdownTitle: 'कारक-वार योगदान',
+      statusDetected: 'पाया गया',
+      statusNotDetected: 'नहीं पाया गया',
+      statusUncertain: 'अनिश्चित',
+      pointsSuffix: 'अंक',
+      qualitativeLabel: 'ट्रैक किया गया',
+      shareOfScore: 'कुल भार का',
+      reconciliationTitle: 'स्कोर गणना विवरण',
+      factorSubtotal: 'कारक उप-योग',
+      finalTotal: 'अंतिम जोखिम स्कोर',
+      detectedWarningsTitle: 'पाए गए चेतावनी संकेत',
+      noDetectedWarnings: 'दर्ज की गई सामग्री में कोई विशिष्ट धोखाधड़ी संकेत नहीं मिला।',
+      uncertainInfoTitle: 'अनिश्चित / असत्यापित जानकारी',
+      bandLow: 'कम (0–33)',
+      bandMedium: 'मध्यम (34–67)',
+      bandHigh: 'उच्च (68–100)',
+      showBreakdown: 'विवरण दिखाएं',
+      hideBreakdown: 'विवरण छिपाएं',
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
     },
     scanner: {
       title: 'स्क्रीनशॉट स्कैनर',

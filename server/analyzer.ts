@@ -24,6 +24,47 @@ export interface AnalysisIndicator {
   group: 'credential' | 'payment' | 'link' | 'urgency' | 'pretext' | 'authority' | 'benign';
 }
 
+<<<<<<< HEAD
+=======
+export type RiskFactorKey =
+  | 'urgency_pressure'
+  | 'unknown_sender'
+  | 'credential_request'
+  | 'suspicious_payment'
+  | 'fake_claims'
+  | 'emotional_manipulation';
+
+export type FactorStatus = 'detected' | 'not_detected' | 'uncertain';
+
+export interface RiskFactorBreakdown {
+  key: RiskFactorKey;
+  label: string;
+  status: FactorStatus;
+  raw_points: number;
+  contribution_points: number;
+  max_points: number;
+  share_percent: number;
+  reason: string;
+  evidence: string[];
+}
+
+export interface RiskScoreAdjustment {
+  id: string;
+  label: string;
+  points: number;
+}
+
+export interface RiskScoreExplanation {
+  overall_score: number;
+  risk_level: RiskLevel;
+  rationale: string;
+  score_adjustments: RiskScoreAdjustment[];
+  factors: RiskFactorBreakdown[];
+  detected_warnings: string[];
+  uncertain_items: string[];
+}
+
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 export interface StructuredAnalysisResult {
   risk_score: number;
   risk_level: RiskLevel;
@@ -39,6 +80,10 @@ export interface StructuredAnalysisResult {
   warning_signs: string[];
   recommendation: string;
   uncertainty_note: string;
+<<<<<<< HEAD
+=======
+  risk_breakdown: RiskScoreExplanation;
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   input_language: LangCode;
   explanation_language: LangCode;
 }
@@ -429,10 +474,209 @@ const RECOMMENDATIONS: Record<RiskLevel, Record<LangCode, string>> = {
   },
 };
 
+<<<<<<< HEAD
 export function analyzeTextRules(
   rawText: string,
   inputLanguage?: LangCode,
   explanationLanguage: LangCode = 'en'
+=======
+const FACTOR_META: Record<
+  RiskFactorKey,
+  { labels: Record<LangCode, string>; maxPoints: number }
+> = {
+  urgency_pressure: {
+    maxPoints: 38,
+    labels: {
+      en: 'Urgency and pressure',
+      ta: 'அவசரம் மற்றும் அழுத்தம்',
+      hi: 'जल्दबाजी और दबाव',
+    },
+  },
+  unknown_sender: {
+    maxPoints: 32,
+    labels: {
+      en: 'Unknown sender or recipient',
+      ta: 'தெரியாத அனுப்புநர் அல்லது பெறுநர்',
+      hi: 'अज्ञात प्रेषक या प्राप्तकर्ता',
+    },
+  },
+  credential_request: {
+    maxPoints: 50,
+    labels: {
+      en: 'Requests for OTP, UPI PIN, or sensitive info',
+      ta: 'OTP, UPI PIN அல்லது ரகசிய தகவல் கோரிக்கை',
+      hi: 'OTP, UPI PIN या संवेदनशील जानकारी का अनुरोध',
+    },
+  },
+  suspicious_payment: {
+    maxPoints: 50,
+    labels: {
+      en: 'Suspicious payment instructions',
+      ta: 'சந்தேகத்திற்குரிய கட்டண வழிமுறைகள்',
+      hi: 'संदिग्ध भुगतान निर्देश',
+    },
+  },
+  fake_claims: {
+    maxPoints: 40,
+    labels: {
+      en: 'Fake rewards, refunds, or KYC claims',
+      ta: 'போலி பரிசு, ரீபண்ட் அல்லது KYC கோரிக்கை',
+      hi: 'फर्जी इनाम, रिफंड या केवाईसी दावे',
+    },
+  },
+  emotional_manipulation: {
+    maxPoints: 26,
+    labels: {
+      en: 'Emotional manipulation tactics',
+      ta: 'உணர்ச்சி தூண்டல் உத்திகள்',
+      hi: 'भावनात्मक हेरफेर की रणनीतियाँ',
+    },
+  },
+};
+
+function ruleIdToFactor(id: string): RiskFactorKey {
+  switch (id) {
+    case 'otp_request':
+    case 'pin_credential_request':
+    case 'remote_app':
+      return 'credential_request';
+    case 'account_blocked_threat':
+    case 'urgency_pressure':
+    case 'urgent_payment':
+    case 'emotional_pressure':
+      return 'urgency_pressure';
+    case 'authority_impersonation':
+    case 'unknown_recipient':
+    case 'informal_source':
+      return 'unknown_sender';
+    case 'kyc_expired':
+    case 'reward_lottery_lure':
+    case 'refund_pending':
+    case 'refund_or_prize_purpose':
+    case 'investment_risk':
+    case 'sensitive_hook':
+      return 'fake_claims';
+    default:
+      return 'suspicious_payment';
+  }
+}
+
+function buildFactorRationale(
+  lang: LangCode,
+  score: number,
+  level: RiskLevel,
+  detectedFactors: RiskFactorBreakdown[],
+  benignHits: number
+): string {
+  const topNames = [...detectedFactors]
+    .sort((a, b) => b.contribution_points - a.contribution_points)
+    .slice(0, 2)
+    .map((f) => f.label.toLowerCase());
+
+  if (lang === 'ta') {
+    if (level === 'HIGH') {
+      return `முக்கியமாக ${topNames.join(' மற்றும் ')} காரணமாக இந்த மதிப்பெண் ${score}/100 (அதிக ஆபத்து) என கணிக்கப்பட்டுள்ளது. இது தானியங்கி மதிப்பீடு மட்டுமே.`;
+    }
+    if (level === 'MEDIUM') {
+      return `${topNames.length ? topNames.join(' மற்றும் ') : 'சில எச்சரிக்கை அறிகுறிகள்'} கண்டறியப்பட்டதால் ${score}/100 (நடுத்தர ஆபத்து) என மதிப்பிடப்பட்டது. பணம் செலுத்தும் முன் தனியாகச் சரிபார்க்கவும்.`;
+    }
+    return benignHits > 0
+      ? `பாதுகாப்பு மொழிநடை மட்டுமே காணப்படுவதால் ${score}/100 (குறைந்த ஆபத்து) வழங்கப்பட்டது. இருப்பினும் இது வங்கி கணக்கை உறுதிப்படுத்தாது.`
+      : `வலுவான மோசடி அறிகுறிகள் எதுவும் பொருந்தாததால் அடிப்படை எச்சரிக்கை மதிப்பெண் ${score}/100 (குறைந்த ஆபத்து) வழங்கப்பட்டது.`;
+  }
+
+  if (lang === 'hi') {
+    if (level === 'HIGH') {
+      return `मुख्य रूप से ${topNames.join(' और ')} के कारण यह स्कोर ${score}/100 (उच्च जोखिम) निर्धारित किया गया है। यह केवल एक स्वचालित अनुमान है।`;
+    }
+    if (level === 'MEDIUM') {
+      return `${topNames.length ? topNames.join(' और ') : 'कुछ सावधानी संकेत'} पाए जाने के कारण ${score}/100 (मध्यम जोखिम) दिया गया है। भुगतान से पहले स्वतंत्र रूप से जांचें।`;
+    }
+    return benignHits > 0
+      ? `मानक सुरक्षा सूचना के कारण ${score}/100 (कम जोखिम) दिया गया है। फिर भी यह बैंक खाते की पुष्टि नहीं करता।`
+      : `कोई बड़े धोखाधड़ी पैटर्न न मिलने के कारण आधारभूत सतर्कता स्कोर ${score}/100 (कम जोखिम) दिया गया है।`;
+  }
+
+  if (level === 'HIGH') {
+    return `Assigned ${score}/100 (HIGH risk) primarily due to ${topNames.join(' and ')}. Multiple combined warning signals indicate elevated fraud risk, though this remains an automated estimate.`;
+  }
+  if (level === 'MEDIUM') {
+    return `Assigned ${score}/100 (MEDIUM risk) because of ${topNames.length ? topNames.join(' and ') : 'cautionary signals'}. Pause and verify independently before approving any payment.`;
+  }
+  return benignHits > 0
+    ? `Assigned ${score}/100 (LOW risk) because no credential, link, or payment demands were matched and standard bank safety wording appeared. A low score still does not verify sender identity.`
+    : `Assigned ${score}/100 (LOW risk) because no major scam rules triggered in the submitted input. A modest baseline score is kept because text alone cannot guarantee safety.`;
+}
+
+function buildUncertaintyList(
+  lang: LangCode,
+  mode: 'message' | 'screenshot' | 'payment_context',
+  isKnownReported = false
+): string[] {
+  if (lang === 'ta') {
+    const items = [
+      'உண்மையான வங்கிக் கணக்கு அல்லது UPI ID உரிமையாளரை சரிபார்க்க முடியாது.',
+      'குறைந்த மதிப்பெண் அனுப்பியவரின் நம்பகத்தன்மைக்கு உத்தரவாதம் அளிக்காது.',
+    ];
+    if (mode === 'screenshot') {
+      items.push('மங்கலான ஸ்கிரீன்ஷாட்களில் OCR சில எழுத்துகள் அல்லது இணைப்புகளைத் தவறவிடலாம்.');
+    } else if (mode === 'payment_context' && isKnownReported) {
+      items.push('“தெரிந்த பெறுநர்” என்பது நீங்கள் தெரிவித்த தகவல் மட்டுமே; அழைப்பு அல்லது கணக்கு ஹேக் ஆகவில்லை என உறுதிப்படுத்த முடியாது.');
+    } else {
+      items.push('உரைக்கு வெளியே நடந்த தொலைபேசி அழைப்புகள் அல்லது இணைப்பின் உள்ளடக்கம் பகுப்பாய்வுக்குக் கிடைக்கவில்லை.');
+    }
+    return items;
+  }
+
+  if (lang === 'hi') {
+    const items = [
+      'वास्तविक बैंक खाते या UPI आईडी के मालिक की पुष्टि नहीं की जा सकती।',
+      'कम स्कोर भेजने वाले की प्रामाणिकता की गारंटी नहीं देता।',
+    ];
+    if (mode === 'screenshot') {
+      items.push('धुंधले स्क्रीनशॉट में OCR कुछ अक्षर या लिंक छोड़ सकता है।');
+    } else if (mode === 'payment_context' && isKnownReported) {
+      items.push('“ज्ञात प्राप्तकर्ता” आपकी स्वयं दी गई जानकारी है; खाता हैक होने या प्रतिरूपण की पुष्टि नहीं की जा सकती।');
+    } else {
+      items.push('संदेश के बाहर हुई फोन कॉल या किसी बाहरी लिंक की सामग्री की जांच नहीं की गई है।');
+    }
+    return items;
+  }
+
+  const items = [
+    'Real bank accounts, registered merchant names, and UPI ID ownership cannot be verified.',
+    'A low score cannot guarantee a sender is legitimate or that a transaction is safe.',
+  ];
+  if (mode === 'screenshot') {
+    items.push('OCR text extraction can miss tiny, cropped, or low-contrast details, and image links are never visited.');
+  } else if (mode === 'payment_context' && isKnownReported) {
+    items.push('Recipient familiarity is self-reported; account impersonation or compromised contacts cannot be ruled out.');
+  } else {
+    items.push('Off-platform context such as phone calls, caller ID spoofing, or external webpage contents is not visible to the engine.');
+  }
+  return items;
+}
+
+function finalizeBreakdownShares(factors: RiskFactorBreakdown[]): RiskFactorBreakdown[] {
+  const positiveSum = factors.reduce((sum, f) => sum + Math.max(0, f.contribution_points), 0);
+  if (positiveSum <= 0) {
+    return factors.map((f) => ({ ...f, share_percent: 0 }));
+  }
+  return factors.map((f) => ({
+    ...f,
+    share_percent:
+      f.contribution_points > 0
+        ? Math.round((f.contribution_points / positiveSum) * 100)
+        : 0,
+  }));
+}
+
+export function analyzeTextRules(
+  rawText: string,
+  inputLanguage?: LangCode,
+  explanationLanguage: LangCode = 'en',
+  sourceMode: 'message' | 'screenshot' = 'message'
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 ): StructuredAnalysisResult {
   const text = rawText.trim();
   const detectedLang = inputLanguage || detectLanguage(text);
@@ -473,31 +717,158 @@ export function analyzeTextRules(
 
   // Context combination bonuses (do not rely solely on isolated keywords)
   const groups = new Set(indicators.map((i) => i.group));
+<<<<<<< HEAD
   if (groups.has('credential') && groups.has('urgency')) rawScore += 14;
   if (groups.has('link') && (groups.has('pretext') || groups.has('urgency'))) rawScore += 12;
   if (groups.has('payment') && groups.has('pretext')) rawScore += 12;
   if (groups.has('authority') && (groups.has('credential') || groups.has('payment') || groups.has('link'))) {
     rawScore += 10;
+=======
+  const adjustments: RiskScoreAdjustment[] = [];
+  if (groups.has('credential') && groups.has('urgency')) {
+    rawScore += 14;
+    adjustments.push({
+      id: 'combo_credential_urgency',
+      label:
+        explanationLanguage === 'ta'
+          ? 'இணைப்பு போனஸ்: ரகசிய தகவல் + அவசர அழுத்தம்'
+          : explanationLanguage === 'hi'
+            ? 'संयोजन बोनस: संवेदनशील जानकारी + जल्दबाजी'
+            : 'Combination bonus: credential request + urgency',
+      points: 14,
+    });
+  }
+  if (groups.has('link') && (groups.has('pretext') || groups.has('urgency'))) {
+    rawScore += 12;
+    adjustments.push({
+      id: 'combo_link_pretext',
+      label:
+        explanationLanguage === 'ta'
+          ? 'இணைப்பு போனஸ்: சந்தேக இணைப்பு + அவசரம்/காரணம்'
+          : explanationLanguage === 'hi'
+            ? 'संयोजन बोनस: संदिग्ध लिंक + बहाना/जल्दबाजी'
+            : 'Combination bonus: suspicious link + pretext/urgency',
+      points: 12,
+    });
+  }
+  if (groups.has('payment') && groups.has('pretext')) {
+    rawScore += 12;
+    adjustments.push({
+      id: 'combo_payment_pretext',
+      label:
+        explanationLanguage === 'ta'
+          ? 'இணைப்பு போனஸ்: கட்டண பொறி + போலி காரணம்'
+          : explanationLanguage === 'hi'
+            ? 'संयोजन बोनस: भुगतान जाल + फर्जी बहाना'
+            : 'Combination bonus: payment instruction + fake claim',
+      points: 12,
+    });
+  }
+  if (
+    groups.has('authority') &&
+    (groups.has('credential') || groups.has('payment') || groups.has('link'))
+  ) {
+    rawScore += 10;
+    adjustments.push({
+      id: 'combo_authority_attack',
+      label:
+        explanationLanguage === 'ta'
+          ? 'இணைப்பு போனஸ்: அதிகாரி ஆள்மாறாட்டம் + அபாய கோரிக்கை'
+          : explanationLanguage === 'hi'
+            ? 'संयोजन बोनस: अधिकारी ढोंग + जोखिमपूर्ण मांग'
+            : 'Combination bonus: authority claim + high-risk ask',
+      points: 10,
+    });
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   }
 
   // Benign protective phrasing reduces false positives when no hard attack indicators exist
   const hasHardAttackSignal =
     groups.has('credential') || groups.has('payment') || groups.has('link');
   if (benignHits > 0 && !hasHardAttackSignal) {
+<<<<<<< HEAD
     rawScore = Math.max(4, rawScore - benignHits * 14);
+=======
+    const before = rawScore;
+    rawScore = Math.max(4, rawScore - benignHits * 14);
+    const delta = Math.round(rawScore - before);
+    if (delta !== 0) {
+      adjustments.push({
+        id: 'benign_safety_offset',
+        label:
+          explanationLanguage === 'ta'
+            ? 'பாதுகாப்பு எச்சரிக்கை மொழிநடை குறைப்பு'
+            : explanationLanguage === 'hi'
+              ? 'सुरक्षा चेतावनी भाषा समायोजन'
+              : 'Protective bank-alert wording offset',
+        points: delta,
+      });
+    }
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   }
 
   // Single isolated soft indicator without payment/link/credential stays cautious, not hysterical
   if (indicators.length === 1 && !hasHardAttackSignal && rawScore < 35) {
+<<<<<<< HEAD
     rawScore = Math.min(rawScore, 28);
+=======
+    const before = rawScore;
+    rawScore = Math.min(rawScore, 28);
+    const delta = Math.round(rawScore - before);
+    if (delta !== 0) {
+      adjustments.push({
+        id: 'single_soft_cap',
+        label:
+          explanationLanguage === 'ta'
+            ? 'தனித்த மென் அறிகுறி வரம்பு'
+            : explanationLanguage === 'hi'
+              ? 'एकल हल्के संकेत की सीमा'
+              : 'Single soft-indicator caution cap',
+        points: delta,
+      });
+    }
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   }
 
   // If text has zero matches, assign a modest baseline uncertainty score rather than claiming 0% guaranteed safe
   if (indicators.length === 0) {
+<<<<<<< HEAD
     rawScore = benignHits > 0 ? 8 : 14;
   }
 
   const risk_score = Math.max(0, Math.min(99, Math.round(rawScore)));
+=======
+    const baseline = benignHits > 0 ? 8 : 14;
+    rawScore = baseline;
+    adjustments.length = 0;
+    adjustments.push({
+      id: 'baseline_uncertainty',
+      label:
+        explanationLanguage === 'ta'
+          ? 'அடிப்படை சரிபார்க்கப்படாத நிச்சயமற்ற நிலை'
+          : explanationLanguage === 'hi'
+            ? 'आधारभूत असत्यापित अनिश्चितता स्कोर'
+            : 'Unverified baseline (text cannot prove 0% risk)',
+      points: baseline,
+    });
+  }
+
+  const unclampedScore = Math.round(rawScore);
+  const risk_score = Math.max(0, Math.min(99, unclampedScore));
+  if (risk_score !== unclampedScore) {
+    adjustments.push({
+      id: 'score_clamp',
+      label:
+        explanationLanguage === 'ta'
+          ? 'அதிகபட்ச மதிப்பெண் வரம்பு (0–99)'
+          : explanationLanguage === 'hi'
+            ? 'अधिकतम स्कोर सीमा (0–99)'
+            : 'Scale ceiling adjustment (0–99)',
+      points: risk_score - unclampedScore,
+    });
+  }
+
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const risk_level: RiskLevel =
     risk_score >= 68 ? 'HIGH' : risk_score >= 34 ? 'MEDIUM' : 'LOW';
 
@@ -519,6 +890,173 @@ export function analyzeTextRules(
   });
 
   const detectedEmotions = emotional_tactics.filter((t) => t.detected);
+<<<<<<< HEAD
+=======
+
+  // Build deterministic 6-factor breakdown that reconciles mathematically with risk_score.
+  const buckets = new Map<RiskFactorKey, AnalysisIndicator[]>();
+  for (const key of Object.keys(FACTOR_META) as RiskFactorKey[]) {
+    buckets.set(key, []);
+  }
+  for (const ind of indicators) {
+    const k = ruleIdToFactor(ind.id);
+    buckets.get(k)!.push(ind);
+  }
+
+  const factorReasons: Record<
+    RiskFactorKey,
+    { detected: Record<LangCode, string>; none: Record<LangCode, string>; uncertain?: Record<LangCode, string> }
+  > = {
+    urgency_pressure: {
+      detected: {
+        en: 'Matched deadline pressure or account-block warning wording intended to force quick action.',
+        ta: 'அவசர காலக்கெடு அல்லது கணக்கு முடக்க மிரட்டல் வார்த்தைகள் கண்டறியப்பட்டன.',
+        hi: 'तत्काल समय-सीमा या खाता बंद करने की चेतावनी वाले शब्द मिले हैं।',
+      },
+      none: {
+        en: 'No urgent deadline or coercive suspension wording was found.',
+        ta: 'அவசர காலக்கெடு அல்லது மிரட்டல் மொழிநடை காணப்படவில்லை.',
+        hi: 'कोई तत्काल समय-सीमा या दबाव डालने वाली भाषा नहीं मिली।',
+      },
+    },
+    unknown_sender: {
+      detected: {
+        en: 'Claims bank, regulator, or support authority, which cannot be verified from a message alone.',
+        ta: 'வங்கி அல்லது அதிகாரி என உரிமை கோரப்படுகிறது; செய்தியால் மட்டும் இதை உறுதிப்படுத்த முடியாது.',
+        hi: 'बैंक या अधिकारी होने का दावा किया गया है, जिसकी पुष्टि संदेश से नहीं हो सकती।',
+      },
+      none: {
+        en: 'No official authority impersonation phrase was detected.',
+        ta: 'அதிகாரி ஆள்மாறாட்டம் குறித்த வார்த்தைகள் காணப்படவில்லை.',
+        hi: 'किसी अधिकारी या संस्था के रूप में ढोंग का संकेत नहीं मिला।',
+      },
+      uncertain: {
+        en: 'Sender phone number, email, or UPI ID ownership cannot be verified from submitted text alone.',
+        ta: 'அனுப்பியவரின் எண், மின்னஞ்சல் அல்லது UPI ID உண்மைத்தன்மையை உரையால் மட்டும் சரிபார்க்க முடியாது.',
+        hi: 'भेजने वाले के नंबर, ईमेल या UPI आईडी के मालिक की पुष्टि केवल टेक्स्ट से नहीं हो सकती।',
+      },
+    },
+    credential_request: {
+      detected: {
+        en: 'Asks you to share or enter sensitive secrets (OTP, UPI PIN, CVV, or password).',
+        ta: 'OTP, UPI PIN, CVV அல்லது கடவுச்சொல் போன்ற ரகசிய தகவல்கள் கேட்கப்படுகின்றன.',
+        hi: 'OTP, UPI PIN, CVV या पासवर्ड जैसी संवेदनशील जानकारी मांगी जा रही है।',
+      },
+      none: {
+        en: 'No request to share OTP, UPI PIN, CVV, or banking passwords was detected.',
+        ta: 'OTP, UPI PIN அல்லது கடவுச்சொல் கேட்கும் அறிகுறி இல்லை.',
+        hi: 'OTP, UPI PIN या पासवर्ड मांगने का कोई संकेत नहीं मिला।',
+      },
+    },
+    suspicious_payment: {
+      detected: {
+        en: 'Contains risky instructions such as QR-to-receive traps, collect requests, upfront fees, remote apps, or shortened links.',
+        ta: 'QR பொறி, கலெக்ட் கோரிக்கை, முன்பண கட்டணம், ரிமோட் ஆப் அல்லது சந்தேக இணைப்பு கண்டறியப்பட்டது.',
+        hi: 'QR जाल, कलेक्ट रिक्वेस्ट, अग्रिम शुल्क, रिमोट ऐप या संदिग्ध लिंक जैसे निर्देश मिले हैं।',
+      },
+      none: {
+        en: 'No risky QR, collect-request, remote-app, upfront fee, or shortened-link instructions matched.',
+        ta: 'சந்தேகத்திற்குரிய QR, கட்டணம், ரிமோட் ஆப் அல்லது இணைப்பு வழிமுறைகள் இல்லை.',
+        hi: 'कोई संदिग्ध QR, अग्रिम शुल्क, रिमोट ऐप या छोटा लिंक नहीं मिला।',
+      },
+    },
+    fake_claims: {
+      detected: {
+        en: 'Uses a common lure pretext such as expired KYC, unexpected prize/cashback, or pending refund claim.',
+        ta: 'KYC காலாவதி, எதிர்பாராத பரிசு அல்லது ரீபண்ட் கோரிக்கை போன்ற தூண்டல் காரணம் காணப்படுகிறது.',
+        hi: 'केवाईसी समाप्ति, अप्रत्याशित इनाम या लंबित रिफंड जैसा सामान्य प्रलोभन बहाना मिला है।',
+      },
+      none: {
+        en: 'No prize, lottery, refund-claim, or expired-KYC pretext was matched.',
+        ta: 'பரிசு, ரீபண்ட் அல்லது KYC காலாவதி போன்ற காரணங்கள் இல்லை.',
+        hi: 'कोई इनाम, लॉटरी, रिफंड या केवाईसी बहाना नहीं मिला।',
+      },
+    },
+    emotional_manipulation: {
+      detected: {
+        en: 'Psychological pressure cues detected. Reflected alongside rule weights and combination bonuses without double-counting.',
+        ta: 'உளவியல் அழுத்த அறிகுறிகள் கண்டறியப்பட்டன. இரட்டைக் கணக்கீடு இன்றி விதி எடைகளுடன் இணைத்துக் காட்டப்படுகிறது.',
+        hi: 'मनोवैज्ञानिक दबाव के संकेत मिले हैं। दोहरी गणना के बिना इन्हें नियम भार के साथ दिखाया गया है।',
+      },
+      none: {
+        en: 'No strong emotional pressure tactics (fear, urgency, reward, threat, authority, or trust) were flagged.',
+        ta: 'பயம், அவசரம், பரிசு அல்லது மிரட்டல் போன்ற உணர்ச்சி உத்திகள் காணப்படவில்லை.',
+        hi: 'डर, जल्दबाजी, लालच या धमकी जैसी भावनात्मक रणनीतियां नहीं मिलीं।',
+      },
+    },
+  };
+
+  const factorOrder: RiskFactorKey[] = [
+    'credential_request',
+    'suspicious_payment',
+    'urgency_pressure',
+    'fake_claims',
+    'unknown_sender',
+    'emotional_manipulation',
+  ];
+
+  const factors: RiskFactorBreakdown[] = factorOrder.map((key) => {
+    const meta = FACTOR_META[key];
+    if (key === 'emotional_manipulation') {
+      const detected = detectedEmotions.length > 0;
+      return {
+        key,
+        label: meta.labels[explanationLanguage],
+        status: detected ? 'detected' : 'not_detected',
+        raw_points: 0,
+        contribution_points: 0,
+        max_points: meta.maxPoints,
+        share_percent: 0,
+        reason: detected
+          ? `${factorReasons.emotional_manipulation.detected[explanationLanguage]} (${detectedEmotions.map((e) => e.category).join(', ')})`
+          : factorReasons.emotional_manipulation.none[explanationLanguage],
+        evidence: detectedEmotions.map((e) => e.snippet).filter(Boolean).slice(0, 3),
+      };
+    }
+
+    const matched = buckets.get(key) || [];
+    const pts = matched.reduce((sum, item) => sum + item.weight, 0);
+    const isUnknownUncertain = key === 'unknown_sender' && matched.length === 0;
+    const status: FactorStatus =
+      matched.length > 0 ? 'detected' : isUnknownUncertain ? 'uncertain' : 'not_detected';
+
+    return {
+      key,
+      label: meta.labels[explanationLanguage],
+      status,
+      raw_points: pts,
+      contribution_points: pts,
+      max_points: meta.maxPoints,
+      share_percent: 0,
+      reason:
+        matched.length > 0
+          ? factorReasons[key].detected[explanationLanguage]
+          : isUnknownUncertain && factorReasons[key].uncertain
+            ? factorReasons[key].uncertain![explanationLanguage]
+            : factorReasons[key].none[explanationLanguage],
+      evidence: matched.map((m) => m.snippet).filter(Boolean).slice(0, 3),
+    };
+  });
+
+  const finalizedFactors = finalizeBreakdownShares(factors);
+  const detectedFactors = finalizedFactors.filter((f) => f.status === 'detected');
+  const risk_breakdown: RiskScoreExplanation = {
+    overall_score: risk_score,
+    risk_level,
+    rationale: buildFactorRationale(
+      explanationLanguage,
+      risk_score,
+      risk_level,
+      detectedFactors,
+      benignHits
+    ),
+    score_adjustments: adjustments,
+    factors: finalizedFactors,
+    detected_warnings: indicators.map((i) => `${i.label} (+${i.weight})`),
+    uncertain_items: buildUncertaintyList(explanationLanguage, sourceMode),
+  };
+
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const confidence: 'Low' | 'Medium' | 'High' =
     indicators.length >= 3 || (benignHits >= 2 && !hasHardAttackSignal)
       ? 'High'
@@ -576,6 +1114,10 @@ export function analyzeTextRules(
     warning_signs,
     recommendation: RECOMMENDATIONS[risk_level][explanationLanguage],
     uncertainty_note: UNCERTAINTY_NOTES[explanationLanguage],
+<<<<<<< HEAD
+=======
+    risk_breakdown,
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
     input_language: detectedLang,
     explanation_language: explanationLanguage,
   };
@@ -784,10 +1326,31 @@ export function analyzePaymentContext(
     );
   }
 
+<<<<<<< HEAD
   if (ctx.notes && ctx.notes.trim().length > 5) {
     const textResult = analyzeTextRules(ctx.notes, undefined, explanationLanguage);
     if (textResult.risk_score >= 45) {
       score = Math.max(score, Math.round(score * 0.65 + textResult.risk_score * 0.55));
+=======
+  const ctxAdjustments: RiskScoreAdjustment[] = [];
+  if (ctx.notes && ctx.notes.trim().length > 5) {
+    const textResult = analyzeTextRules(ctx.notes, undefined, explanationLanguage);
+    if (textResult.risk_score >= 45) {
+      const before = score;
+      score = Math.max(score, Math.round(score * 0.65 + textResult.risk_score * 0.55));
+      if (score !== before) {
+        ctxAdjustments.push({
+          id: 'notes_text_analysis',
+          label:
+            explanationLanguage === 'ta'
+              ? 'கூடுதல் குறிப்பு உரை பகுப்பாய்வு சரிசெய்தல்'
+              : explanationLanguage === 'hi'
+                ? 'अतिरिक्त नोट्स टेक्स्ट विश्लेषण समायोजन'
+                : 'Additional notes text-analysis blend',
+          points: Math.round(score - before),
+        });
+      }
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
       for (const extra of textResult.indicator_details.slice(0, 3)) {
         if (!indicators.some((i) => i.id === extra.id)) {
           indicators.push(extra);
@@ -796,11 +1359,66 @@ export function analyzePaymentContext(
     }
   }
 
+<<<<<<< HEAD
   if (ctx.isKnown && ctx.source === 'in_person' && !ctx.isPressured && !ctx.asksForPinOrQrToReceive && !ctx.asksToInstallApp) {
     score = Math.min(score, 18);
   }
 
   const risk_score = Math.max(4, Math.min(99, Math.round(score || 10)));
+=======
+  if (
+    ctx.isKnown &&
+    ctx.source === 'in_person' &&
+    !ctx.isPressured &&
+    !ctx.asksForPinOrQrToReceive &&
+    !ctx.asksToInstallApp
+  ) {
+    const before = score;
+    score = Math.min(score, 18);
+    if (score !== before) {
+      ctxAdjustments.push({
+        id: 'in_person_known_cap',
+        label:
+          explanationLanguage === 'ta'
+            ? 'நேரில் அறிமுகமான பெறுநர் வரம்பு'
+            : explanationLanguage === 'hi'
+              ? 'व्यक्तिगत रूप से ज्ञात प्राप्तकर्ता सीमा'
+              : 'In-person known-recipient adjustment',
+        points: Math.round(score - before),
+      });
+    }
+  }
+
+  if (score === 0) {
+    score = 10;
+    ctxAdjustments.push({
+      id: 'baseline_uncertainty',
+      label:
+        explanationLanguage === 'ta'
+          ? 'அடிப்படை சரிபார்க்கப்படாத நிச்சயமற்ற நிலை'
+          : explanationLanguage === 'hi'
+            ? 'आधारभूत असत्यापित अनिश्चितता स्कोर'
+            : 'Unverified baseline (cannot guarantee 0% risk)',
+      points: 10,
+    });
+  }
+
+  const unclamped = Math.round(score);
+  const risk_score = Math.max(4, Math.min(99, unclamped));
+  if (risk_score !== unclamped) {
+    ctxAdjustments.push({
+      id: 'score_clamp',
+      label:
+        explanationLanguage === 'ta'
+          ? 'மதிப்பெண் வரம்பு (4–99)'
+          : explanationLanguage === 'hi'
+            ? 'स्कोर सीमा समायोजन (4–99)'
+            : 'Scale ceiling adjustment (4–99)',
+      points: risk_score - unclamped,
+    });
+  }
+
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const risk_level: RiskLevel =
     risk_score >= 68 ? 'HIGH' : risk_score >= 34 ? 'MEDIUM' : 'LOW';
 
@@ -849,6 +1467,136 @@ export function analyzePaymentContext(
     },
   ];
 
+<<<<<<< HEAD
+=======
+  // Reconcile the direct contextual indicators (excluding extra note snippets already blended into notes_text_analysis).
+  const directCtxIds = new Set([
+    'unknown_recipient',
+    'fee_or_kyc_purpose',
+    'refund_or_prize_purpose',
+    'investment_risk',
+    'informal_source',
+    'urgent_payment',
+    'emotional_pressure',
+    'sensitive_hook',
+    'pin_qr_trap',
+    'remote_app',
+    'high_amount_unknown',
+    'mid_amount_urgent',
+  ]);
+  const ctxBuckets = new Map<RiskFactorKey, AnalysisIndicator[]>();
+  const ctxExtraEvidence = new Map<RiskFactorKey, string[]>();
+  for (const key of Object.keys(FACTOR_META) as RiskFactorKey[]) {
+    ctxBuckets.set(key, []);
+    ctxExtraEvidence.set(key, []);
+  }
+  for (const ind of indicators) {
+    const k = ruleIdToFactor(ind.id);
+    if (directCtxIds.has(ind.id)) {
+      ctxBuckets.get(k)!.push(ind);
+    } else {
+      ctxExtraEvidence.get(k)!.push(ind.snippet || ind.label);
+    }
+  }
+
+  const detectedCtxEmotions = emotional_tactics.filter((t) => t.detected);
+  const ctxFactorOrder: RiskFactorKey[] = [
+    'credential_request',
+    'suspicious_payment',
+    'urgency_pressure',
+    'fake_claims',
+    'unknown_sender',
+    'emotional_manipulation',
+  ];
+
+  const ctxFactors: RiskFactorBreakdown[] = ctxFactorOrder.map((key) => {
+    const meta = FACTOR_META[key];
+    if (key === 'emotional_manipulation') {
+      const detected = detectedCtxEmotions.length > 0;
+      return {
+        key,
+        label: meta.labels[explanationLanguage],
+        status: detected ? 'detected' : 'not_detected',
+        raw_points: 0,
+        contribution_points: 0,
+        max_points: meta.maxPoints,
+        share_percent: 0,
+        reason: detected
+          ? (explanationLanguage === 'ta'
+              ? `உளவியல் அழுத்த அறிகுறிகள்: ${detectedCtxEmotions.map((e) => e.category).join(', ')} (இரட்டைக் கணக்கீடு இன்றி காட்டப்படுகிறது).`
+              : explanationLanguage === 'hi'
+                ? `मनोवैज्ञानिक दबाव संकेत: ${detectedCtxEmotions.map((e) => e.category).join(', ')} (दोहरी गणना के बिना दिखाया गया)।`
+                : `Contextual pressure cues detected (${detectedCtxEmotions.map((e) => e.category).join(', ')}). Displayed separately to avoid double-counting.`)
+          : (explanationLanguage === 'ta'
+              ? 'உளவியல் அழுத்த அறிகுறிகள் இல்லை.'
+              : explanationLanguage === 'hi'
+                ? 'कोई भावनात्मक दबाव संकेत नहीं मिला।'
+                : 'No emotional manipulation cues flagged from the selected context.'),
+        evidence: detectedCtxEmotions.map((e) => e.snippet).filter(Boolean).slice(0, 3),
+      };
+    }
+
+    const matched = ctxBuckets.get(key) || [];
+    const extras = ctxExtraEvidence.get(key) || [];
+    const pts = matched.reduce((sum, item) => sum + item.weight, 0);
+    const isUnknownUncertain = key === 'unknown_sender' && matched.length === 0 && ctx.isKnown;
+    const status: FactorStatus =
+      matched.length > 0 || extras.length > 0
+        ? 'detected'
+        : isUnknownUncertain
+          ? 'uncertain'
+          : 'not_detected';
+
+    const reasonText =
+      matched.length > 0
+        ? matched.map((m) => m.label).join(' · ')
+        : extras.length > 0
+          ? extras.join(' · ')
+          : isUnknownUncertain
+            ? (explanationLanguage === 'ta'
+                ? 'தெரிந்த பெறுநர் என நீங்கள் குறிப்பிட்டுள்ளீர்கள்; ஆனால் வங்கி கணக்கு உரிமையை சரிபார்க்க முடியாது.'
+                : explanationLanguage === 'hi'
+                  ? 'आपने इसे ज्ञात प्राप्तकर्ता बताया है; फिर भी वास्तविक बैंक खाता सत्यापित नहीं किया जा सकता।'
+                  : 'Marked as known by you, though real bank account ownership cannot be independently verified.')
+            : (explanationLanguage === 'ta'
+                ? 'இந்தக் காரணியில் ஆபத்து அறிகுறி இல்லை.'
+                : explanationLanguage === 'hi'
+                  ? 'इस कारक में कोई जोखिम संकेत नहीं मिला।'
+                  : 'No risk signal reported for this factor.');
+
+    return {
+      key,
+      label: meta.labels[explanationLanguage],
+      status,
+      raw_points: pts,
+      contribution_points: pts,
+      max_points: meta.maxPoints,
+      share_percent: 0,
+      reason: reasonText,
+      evidence: [...matched.map((m) => m.snippet), ...extras].filter(Boolean).slice(0, 3),
+    };
+  });
+
+  const finalizedCtxFactors = finalizeBreakdownShares(ctxFactors);
+  const risk_breakdown: RiskScoreExplanation = {
+    overall_score: risk_score,
+    risk_level,
+    rationale: buildFactorRationale(
+      explanationLanguage,
+      risk_score,
+      risk_level,
+      finalizedCtxFactors.filter((f) => f.status === 'detected'),
+      ctx.isKnown && ctx.source === 'in_person' ? 1 : 0
+    ),
+    score_adjustments: ctxAdjustments,
+    factors: finalizedCtxFactors,
+    detected_warnings: indicators.map((i) =>
+      directCtxIds.has(i.id) ? `${i.label} (+${i.weight})` : i.label
+    ),
+    uncertain_items: buildUncertaintyList(explanationLanguage, 'payment_context', ctx.isKnown),
+  };
+
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const summaryMap: Record<RiskLevel, Record<LangCode, string>> = {
     HIGH: {
       en: `This payment situation combines ${indicators.length} critical contextual risk factors. Sending money right now carries significant fraud risk.`,
@@ -881,6 +1629,10 @@ export function analyzePaymentContext(
     warning_signs: indicators.length > 0 ? indicators.map((i) => i.label) : [UNCERTAINTY_NOTES[explanationLanguage]],
     recommendation: RECOMMENDATIONS[risk_level][explanationLanguage],
     uncertainty_note: UNCERTAINTY_NOTES[explanationLanguage],
+<<<<<<< HEAD
+=======
+    risk_breakdown,
+>>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
     input_language: ctx.notes ? detectLanguage(ctx.notes) : 'en',
     explanation_language: explanationLanguage,
   };
