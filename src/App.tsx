@@ -1,15 +1,17 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { AppProvider } from './contexts/AppContext';
 import { AppLayout } from './layouts/AppLayout';
 import { AnalyzerPage } from './pages/AnalyzerPage';
-import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmotionDetectorPage } from './pages/EmotionDetectorPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { LearningCentrePage } from './pages/LearningCentrePage';
+import { LoginPage } from './pages/LoginPage';
 import { PaymentContextPage } from './pages/PaymentContextPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { RegisterPage } from './pages/RegisterPage';
 import { ScamExplainerPage } from './pages/ScamExplainerPage';
 import { ScreenshotScannerPage } from './pages/ScreenshotScannerPage';
 import { TrustedCirclePage } from './pages/TrustedCirclePage';
@@ -20,13 +22,17 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/auth" element={<Navigate to="/login" replace />} />
           <Route
             path="/dashboard"
             element={
-              <AppLayout>
-                <DashboardPage />
-              </AppLayout>
+              <ProtectedRoute>
+                <AppLayout>
+                  <DashboardPage />
+                </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
@@ -72,9 +78,11 @@ export default function App() {
           <Route
             path="/circle"
             element={
-              <AppLayout>
-                <TrustedCirclePage />
-              </AppLayout>
+              <ProtectedRoute>
+                <AppLayout>
+                  <TrustedCirclePage />
+                </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
@@ -88,17 +96,21 @@ export default function App() {
           <Route
             path="/history"
             element={
-              <AppLayout>
-                <HistoryPage />
-              </AppLayout>
+              <ProtectedRoute>
+                <AppLayout>
+                  <HistoryPage />
+                </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/profile"
             element={
-              <AppLayout>
-                <ProfilePage />
-              </AppLayout>
+              <ProtectedRoute>
+                <AppLayout>
+                  <ProfilePage />
+                </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />

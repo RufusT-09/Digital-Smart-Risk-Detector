@@ -143,7 +143,7 @@ export function HistoryPage() {
               {t.auth.demoBtn}
             </button>
             <Link
-              to="/auth"
+              to="/login"
               className="px-4 py-2 text-sm font-semibold rounded-lg border border-[#30434A] text-white hover:bg-[#17232B]"
             >
               {t.nav.signIn}

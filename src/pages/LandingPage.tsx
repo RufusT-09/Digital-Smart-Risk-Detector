@@ -19,7 +19,7 @@ const DEVICE_IMG = '/src/assets/images/fintech_emerald_device_1798603622324.jpg'
 const FEATURE_ICONS = [Sparkles, SlidersHorizontal, Brain, Globe, Users];
 
 export function LandingPage() {
-  const { t, enterDemoMode, showToast } = useApp();
+  const { t, user, enterDemoMode, showToast } = useApp();
   const navigate = useNavigate();
   const [heroImgError, setHeroImgError] = useState(false);
   const [deviceImgError, setDeviceImgError] = useState(false);
@@ -63,6 +63,12 @@ export function LandingPage() {
 
           <div className="flex items-center gap-3 shrink-0">
             <LanguageSelector compact />
+            <Link
+              to={user ? '/dashboard' : '/login'}
+              className="hidden sm:inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#30434A] bg-[#17232B] text-white hover:border-[#00A878]/60 hover:bg-[#1C2B32] transition-colors whitespace-nowrap shrink-0"
+            >
+              {user ? t.nav.dashboard : t.nav.signIn}
+            </Link>
             <Link
               to="/analyzer"
               className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors whitespace-nowrap shrink-0"
@@ -259,7 +265,7 @@ export function LandingPage() {
                   </p>
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link
-                      to="/auth"
+                      to="/login"
                       className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors whitespace-nowrap"
                     >
                       {t.nav.signIn}

@@ -11,6 +11,7 @@ import {
   type StructuredAnalysisResult,
 } from './server/analyzer.ts';
 import {
+  getTokenTtlHours,
   hashPassword,
   loadUserById,
   optionalAuth,
@@ -43,15 +44,23 @@ app.use((_req, res, next) => {
 const langSchema = z.enum(['en', 'ta', 'hi']);
 
 const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(80),
-  email: z.string().trim().email().max(120),
-  password: z.string().min(8).max(128),
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(80),
+  email: z.string().trim().email('Please enter a valid email address.').max(120),
+  password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
+  termsAccepted: z.literal(true, {
+    message: 'You must agree to the Terms and Privacy Policy to create an account.',
+  }),
   preferredLanguage: langSchema.optional(),
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email().max(120),
-  password: z.string().min(1).max(128),
+  email: z.string().trim().email('Please enter a valid email address.').max(120),
+  password: z.string().min(1, 'Please enter your password.').max(128),
+  rememberMe: z.boolean().optional().default(false),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address.').max(120),
 });
 
 const profileUpdateSchema = z.object({
@@ -246,7 +255,10 @@ function isValidImageMagicBytes(buffer: Buffer, mimeType: 'image/png' | 'image/j
 app.post('/api/auth/register', (req: Request, res: Response) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'Please provide a valid name, email, and password (8+ characters).' });
+    const firstIssue = parsed.error.issues[0]?.message;
+    res.status(400).json({
+      error: firstIssue || 'Please provide a valid name, email, password (8+ characters), and accept the Terms and Privacy Policy.',
+    });
     return;
   }
   const email = parsed.data.email.toLowerCase();
@@ -264,14 +276,15 @@ app.post('/api/auth/register', (req: Request, res: Response) => {
   `).run(id, parsed.data.fullName, email, passwordHash, parsed.data.preferredLanguage || 'en', now);
 
   const user = loadUserById(id);
-  const token = signToken(id);
-  res.status(201).json({ token, user });
+  const token = signToken(id, false);
+  res.status(201).json({ token, user, expiresInHours: getTokenTtlHours(false) });
 });
 
 app.post('/api/auth/login', (req: Request, res: Response) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'Please enter a valid email and password.' });
+    const firstIssue = parsed.error.issues[0]?.message;
+    res.status(400).json({ error: firstIssue || 'Please enter a valid email and password.' });
     return;
   }
   const email = parsed.data.email.toLowerCase();
@@ -283,9 +296,29 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     res.status(401).json({ error: 'Incorrect email or password.' });
     return;
   }
+  const rememberMe = Boolean(parsed.data.rememberMe);
   const user = loadUserById(row.id);
-  const token = signToken(row.id);
-  res.json({ token, user });
+  const token = signToken(row.id, rememberMe);
+  res.json({ token, user, expiresInHours: getTokenTtlHours(rememberMe) });
+});
+
+app.post('/api/auth/forgot-password', (req: Request, res: Response) => {
+  const parsed = forgotPasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please enter a valid email address.' });
+    return;
+  }
+  // Never reveal whether the email exists in the database.
+  res.json({
+    accepted: true,
+    emailDeliveryConfigured: false,
+    message:
+      'Password reset emails are not configured in this prototype environment. No email was sent. Please contact your administrator or create a new account to continue.',
+  });
+});
+
+app.post('/api/auth/logout', (_req: Request, res: Response) => {
+  res.json({ loggedOut: true });
 });
 
 app.post('/api/auth/demo', (_req: Request, res: Response) => {
@@ -295,8 +328,8 @@ app.post('/api/auth/demo', (_req: Request, res: Response) => {
     res.status(500).json({ error: 'Demo mode could not be initialized.' });
     return;
   }
-  const token = signToken(DEMO_USER_ID);
-  res.json({ token, user });
+  const token = signToken(DEMO_USER_ID, false);
+  res.json({ token, user, expiresInHours: getTokenTtlHours(false) });
 });
 
 app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res: Response) => {

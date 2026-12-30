@@ -18,9 +18,10 @@ import {
 import { useApp } from '../contexts/AppContext';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { SentinelLogo } from '../components/Logo';
+import { api } from '../services/api';
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { t, user, logout, toast } = useApp();
+  const { t, user, logout, toast, showToast } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -38,8 +39,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
     { to: '/profile', label: t.nav.profile, icon: UserCircle },
   ];
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      // Clear local session regardless of network outcome.
+    }
     logout();
+    showToast(t.auth.logoutSuccess, 'success');
     navigate('/');
   };
 
@@ -94,7 +101,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
         ) : (
           <Link
-            to="/auth"
+            to="/login"
             onClick={() => setMobileOpen(false)}
             className="flex items-center justify-center w-full py-2 px-4 text-sm font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors whitespace-nowrap"
           >
@@ -167,7 +174,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </Link>
             ) : (
               <Link
-                to="/auth"
+                to="/login"
                 className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors whitespace-nowrap shrink-0"
               >
                 {t.nav.signIn}

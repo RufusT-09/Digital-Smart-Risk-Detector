@@ -86,7 +86,7 @@ export function DashboardPage() {
               {t.auth.demoBtn}
             </button>
             <Link
-              to="/auth"
+              to="/login"
               className="px-4 py-2 text-xs font-semibold rounded-lg border border-[#30434A] bg-[#1C2B32] text-white hover:bg-[#17232B] transition-colors whitespace-nowrap"
             >
               {t.nav.signIn}

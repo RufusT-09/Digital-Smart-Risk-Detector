@@ -64,7 +64,7 @@ export function ProfilePage() {
               {t.auth.demoBtn}
             </button>
             <Link
-              to="/auth"
+              to="/login"
               className="px-4 py-2 text-sm font-semibold rounded-lg border border-[#30434A] text-white hover:bg-[#17232B]"
             >
               {t.nav.signIn}
@@ -179,8 +179,14 @@ export function ProfilePage() {
 
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
+                  try {
+                    await api.logout();
+                  } catch {
+                    // Clear local session regardless of network outcome.
+                  }
                   logout();
+                  showToast(t.auth.logoutSuccess, 'success');
                   navigate('/');
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#30434A] text-[#B8C7CC] hover:bg-[#17232B] cursor-pointer"

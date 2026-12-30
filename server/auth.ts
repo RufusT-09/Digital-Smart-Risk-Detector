@@ -4,7 +4,8 @@ import { db } from './db.ts';
 
 // Use env secret when configured, or ephemeral CSPRNG secret in memory.
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+const DEFAULT_TOKEN_TTL_HOURS = 24; // 1 day
+const REMEMBER_TOKEN_TTL_HOURS = 24 * 30; // 30 days
 
 export interface AuthUser {
   id: string;
@@ -61,13 +62,18 @@ function base64UrlDecode(input: string): string {
   return Buffer.from(padded + '='.repeat(padLen), 'base64').toString('utf8');
 }
 
-export function signToken(userId: string): string {
+export function getTokenTtlHours(rememberMe = false): number {
+  return rememberMe ? REMEMBER_TOKEN_TTL_HOURS : DEFAULT_TOKEN_TTL_HOURS;
+}
+
+export function signToken(userId: string, rememberMe = false): string {
+  const ttlMs = getTokenTtlHours(rememberMe) * 60 * 60 * 1000;
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = base64UrlEncode(
     JSON.stringify({
       sub: userId,
       iat: Date.now(),
-      exp: Date.now() + TOKEN_TTL_MS,
+      exp: Date.now() + ttlMs,
     } satisfies TokenPayload)
   );
   const data = `${header}.${payload}`;

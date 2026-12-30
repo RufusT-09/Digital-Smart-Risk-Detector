@@ -49,23 +49,48 @@ export const api = {
     fullName: string;
     email: string;
     password: string;
+    termsAccepted: boolean;
     preferredLanguage?: LangCode;
   }) =>
-    apiRequest<{ token: string; user: AuthUser }>('/api/auth/register', {
+    apiRequest<{ token: string; user: AuthUser; expiresInHours?: number }>(
+      '/api/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  login: (payload: { email: string; password: string; rememberMe?: boolean }) =>
+    apiRequest<{ token: string; user: AuthUser; expiresInHours?: number }>(
+      '/api/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  forgotPassword: (email: string) =>
+    apiRequest<{
+      accepted: boolean;
+      emailDeliveryConfigured: boolean;
+      message: string;
+    }>('/api/auth/forgot-password', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ email }),
     }),
 
-  login: (payload: { email: string; password: string }) =>
-    apiRequest<{ token: string; user: AuthUser }>('/api/auth/login', {
+  logout: () =>
+    apiRequest<{ loggedOut: boolean }>('/api/auth/logout', {
       method: 'POST',
-      body: JSON.stringify(payload),
     }),
 
   enterDemo: () =>
-    apiRequest<{ token: string; user: AuthUser }>('/api/auth/demo', {
-      method: 'POST',
-    }),
+    apiRequest<{ token: string; user: AuthUser; expiresInHours?: number }>(
+      '/api/auth/demo',
+      {
+        method: 'POST',
+      }
+    ),
 
   me: () => apiRequest<{ user: AuthUser }>('/api/auth/me'),
 

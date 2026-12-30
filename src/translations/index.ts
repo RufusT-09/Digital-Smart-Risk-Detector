@@ -46,16 +46,58 @@ export interface Translations {
     loginSubtitle: string;
     registerSubtitle: string;
     fullName: string;
+    fullNamePlaceholder: string;
     email: string;
+    emailPlaceholder: string;
     password: string;
+    passwordPlaceholder: string;
     confirmPassword: string;
+    confirmPasswordPlaceholder: string;
+    showPassword: string;
+    hidePassword: string;
+    rememberMe: string;
+    rememberMeHint: string;
+    forgotPassword: string;
+    forgotTitle: string;
+    forgotSubtitle: string;
+    sendResetBtn: string;
+    backToLogin: string;
+    forgotHonestBadge: string;
     loginBtn: string;
     registerBtn: string;
+    loggingIn: string;
+    creatingAccount: string;
+    orDivider: string;
     demoBtn: string;
     demoNote: string;
     switchToRegister: string;
+    switchToRegisterLink: string;
     switchToLogin: string;
+    switchToLoginLink: string;
+    termsPrefix: string;
+    termsLink: string;
+    termsAnd: string;
+    privacyLink: string;
+    termsModalTitle: string;
+    termsSummary: string;
+    privacySummary: string;
+    closeBtn: string;
+    protectedNotice: string;
+    nameRequired: string;
+    emailRequired: string;
+    emailInvalid: string;
+    passwordRequired: string;
+    passwordMinLength: string;
     passwordMismatch: string;
+    termsRequired: string;
+    loginSuccess: string;
+    registerSuccess: string;
+    logoutSuccess: string;
+    demoSuccess: string;
+    securityPoints: string[];
+    shieldCaptionTitle: string;
+    shieldCaptionDesc: string;
+    backHome: string;
   };
   dashboard: {
     title: string;
@@ -347,21 +389,70 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       footerCopy: 'UPI Sentinel — Digital Payment Safety Platform. Think Twice. Pay Once.',
     },
     auth: {
-      loginTitle: 'Sign in to UPI Sentinel',
-      registerTitle: 'Create your safety account',
-      loginSubtitle: 'Access your saved scan history, trusted contacts, and learning progress.',
-      registerSubtitle: 'Track scans and practice spotting scams securely.',
+      loginTitle: 'Welcome Back!',
+      registerTitle: 'Create Your Account',
+      loginSubtitle: 'Your digital payment safety starts here.',
+      registerSubtitle: 'Set up your personal account to save scans, manage trusted contacts, and track progress.',
       fullName: 'Full name',
+      fullNamePlaceholder: 'Enter your full name',
       email: 'Email address',
+      emailPlaceholder: 'you@example.com',
       password: 'Password',
+      passwordPlaceholder: 'At least 8 characters',
       confirmPassword: 'Confirm password',
-      loginBtn: 'Sign In',
+      confirmPasswordPlaceholder: 'Re-enter your password',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      rememberMe: 'Remember me',
+      rememberMeHint: 'Extends session token to 30 days in this browser tab.',
+      forgotPassword: 'Forgot password?',
+      forgotTitle: 'Reset your password',
+      forgotSubtitle: 'Enter the email address associated with your account.',
+      sendResetBtn: 'Request Reset Info',
+      backToLogin: 'Back to Login',
+      forgotHonestBadge: 'Prototype Notice',
+      loginBtn: 'Login',
       registerBtn: 'Create Account',
-      demoBtn: 'Explore Demo Mode',
+      loggingIn: 'Signing in...',
+      creatingAccount: 'Creating account...',
+      orDivider: 'or',
+      demoBtn: 'Continue as Guest / Demo Mode',
       demoNote: 'Demo Mode loads clearly labeled fictional sample records with no registration required.',
-      switchToRegister: 'New here? Create an account',
-      switchToLogin: 'Already have an account? Sign in',
+      switchToRegister: 'New to UPI Sentinel?',
+      switchToRegisterLink: 'Create an Account',
+      switchToLogin: 'Already have an account?',
+      switchToLoginLink: 'Log in',
+      termsPrefix: 'I agree to the',
+      termsLink: 'Terms of Use',
+      termsAnd: 'and',
+      privacyLink: 'Privacy Policy',
+      termsModalTitle: 'Terms of Use & Privacy Policy',
+      termsSummary:
+        'UPI Sentinel provides automated risk estimates to help you pause and think before making a digital payment. Scores cannot verify real bank accounts or guarantee that a transaction is safe or fraudulent.',
+      privacySummary:
+        'Your password is stored using a salted cryptographic hash (scrypt) and never in plain text. Your scan history, trusted contacts, and learning progress stay strictly isolated to your account in the local database. UPI Sentinel never asks for your UPI PIN, OTP, CVV, or banking password.',
+      closeBtn: 'Close',
+      protectedNotice: 'Please sign in or continue in Demo Mode to access your private dashboard.',
+      nameRequired: 'Please enter your full name (at least 2 characters).',
+      emailRequired: 'Please enter your email address.',
+      emailInvalid: 'Please enter a valid email address.',
+      passwordRequired: 'Please enter your password.',
+      passwordMinLength: 'Password must be at least 8 characters long.',
       passwordMismatch: 'Passwords do not match.',
+      termsRequired: 'Please agree to the Terms and Privacy Policy to continue.',
+      loginSuccess: 'Welcome back! Signed in successfully.',
+      registerSuccess: 'Account created! Redirecting to your dashboard.',
+      logoutSuccess: 'You have been signed out safely.',
+      demoSuccess: 'Entered Demo Mode with fictional sample data.',
+      securityPoints: [
+        'Salted scrypt password hashing — never stored in plain text.',
+        'Private records strictly scoped to your authenticated account.',
+        'Never requests UPI PIN, OTP, CVV, or bank credentials.',
+      ],
+      shieldCaptionTitle: 'Account-level protection, built for clarity',
+      shieldCaptionDesc:
+        'Keep your scan history, Trusted Circle reviews, and learning milestones private and organized.',
+      backHome: 'Back to Home',
     },
     dashboard: {
       title: 'Safety Dashboard',
@@ -638,21 +729,70 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       footerCopy: 'UPI Sentinel — டிஜிட்டல் கட்டண பாதுகாப்பு தளம். இருமுறை சிந்தியுங்கள். ஒருமுறை செலுத்துங்கள்.',
     },
     auth: {
-      loginTitle: 'UPI Sentinel-இல் உள்நுழைக',
-      registerTitle: 'பாதுகாப்பு கணக்கை உருவாக்குக',
-      loginSubtitle: 'உங்கள் ஸ்கேன் வரலாறு, நம்பக தொடர்புகள் மற்றும் கற்றல் முன்னேற்றத்தைப் பார்க்கவும்.',
-      registerSubtitle: 'ஸ்கேன்களைச் சேமித்து பாதுகாப்பாகப் பயிற்சி பெறுங்கள்.',
+      loginTitle: 'மீண்டும் வருக!',
+      registerTitle: 'உங்கள் கணக்கை உருவாக்கவும்',
+      loginSubtitle: 'உங்கள் டிஜிட்டல் கட்டணப் பாதுகாப்பு இங்கே தொடங்குகிறது.',
+      registerSubtitle: 'ஸ்கேன் வரலாறு, நம்பக தொடர்புகள் மற்றும் கற்றல் முன்னேற்றத்தைச் சேமிக்க கணக்கைத் தொடங்குங்கள்.',
       fullName: 'முழுப் பெயர்',
+      fullNamePlaceholder: 'உங்கள் முழுப் பெயரை உள்ளிடவும்',
       email: 'மின்னஞ்சல் முகவரி',
+      emailPlaceholder: 'you@example.com',
       password: 'கடவுச்சொல்',
+      passwordPlaceholder: 'குறைந்தது 8 எழுத்துகள்',
       confirmPassword: 'கடவுச்சொல்லை உறுதி செய்க',
+      confirmPasswordPlaceholder: 'கடவுச்சொல்லை மீண்டும் உள்ளிடவும்',
+      showPassword: 'கடவுச்சொல்லைக் காட்டு',
+      hidePassword: 'கடவுச்சொல்லை மறை',
+      rememberMe: 'என்னை நினைவில் கொள்க',
+      rememberMeHint: 'இந்த உலாவி தாவலில் அமர்வு காலத்தை 30 நாட்களுக்கு நீட்டிக்கும்.',
+      forgotPassword: 'கடவுச்சொல் மறந்துவிட்டதா?',
+      forgotTitle: 'கடவுச்சொல்லை மீட்டமைக்க',
+      forgotSubtitle: 'உங்கள் கணக்குடன் இணைக்கப்பட்ட மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+      sendResetBtn: 'மீட்டமைப்பு தகவலைக் கோரு',
+      backToLogin: 'உள்நுழைவுக்குத் திரும்பு',
+      forgotHonestBadge: 'மாதிரி அறிவிப்பு',
       loginBtn: 'உள்நுழைக',
       registerBtn: 'கணக்கை உருவாக்குக',
-      demoBtn: 'டெமோ முறையைப் பயன்படுத்தவும்',
+      loggingIn: 'உள்நுழைகிறது...',
+      creatingAccount: 'கணக்கு உருவாக்கப்படுகிறது...',
+      orDivider: 'அல்லது',
+      demoBtn: 'விருந்தினராக / டெமோ முறையில் தொடர்க',
       demoNote: 'டெமோ முறையில் பதிவு செய்யாமலேயே கற்பனை மாதிரித் தரவைப் பார்க்கலாம்.',
-      switchToRegister: 'புதிய பயனரா? கணக்கை உருவாக்குங்கள்',
-      switchToLogin: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்',
+      switchToRegister: 'UPI Sentinel-க்கு புதியவரா?',
+      switchToRegisterLink: 'கணக்கை உருவாக்குக',
+      switchToLogin: 'ஏற்கனவே கணக்கு உள்ளதா?',
+      switchToLoginLink: 'உள்நுழையவும்',
+      termsPrefix: 'நான்',
+      termsLink: 'பயன்பாட்டு விதிமுறைகள்',
+      termsAnd: 'மற்றும்',
+      privacyLink: 'தனியுரிமைக் கொள்கையை',
+      termsModalTitle: 'பயன்பாட்டு விதிமுறைகள் & தனியுரிமைக் கொள்கை',
+      termsSummary:
+        'டிஜிட்டல் கட்டணம் செலுத்தும் முன் சிந்திக்க உதவும் தானியங்கி ஆபத்து மதிப்பீடுகளை UPI Sentinel வழங்குகிறது. இவை உண்மையான வங்கிக் கணக்குகளைச் சரிபார்க்கவோ உத்தரவாதம் அளிக்கவோ முடியாது.',
+      privacySummary:
+        'உங்கள் கடவுச்சொல் உப்புச் சேர்த்த பாதுகாப்பான ஹாஷ் (scrypt) முறையில் சேமிக்கப்படுகிறது. ஸ்கேன் வரலாறு மற்றும் தொடர்புகள் உங்கள் கணக்குக்கு மட்டுமே தனித்து வைக்கப்படுகின்றன. UPI PIN, OTP அல்லது வங்கி கடவுச்சொல் ஒருபோதும் கேட்கப்படாது.',
+      closeBtn: 'மூடு',
+      protectedNotice: 'உங்கள் தனிப்பட்ட டாஷ்போர்டைப் பார்க்க உள்நுழையவும் அல்லது டெமோ முறையைத் திறக்கவும்.',
+      nameRequired: 'உங்கள் முழுப் பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துகள்).',
+      emailRequired: 'மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+      emailInvalid: 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+      passwordRequired: 'கடவுச்சொல்லை உள்ளிடவும்.',
+      passwordMinLength: 'கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.',
       passwordMismatch: 'கடவுச்சொற்கள் பொருந்தவில்லை.',
+      termsRequired: 'தொடர்வதற்கு விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கைக்கு சம்மதிக்கவும்.',
+      loginSuccess: 'மீண்டும் வருக! வெற்றிகரமாக உள்நுழைந்துள்ளீர்கள்.',
+      registerSuccess: 'கணக்கு உருவாக்கப்பட்டது! டாஷ்போர்டுக்குச் செல்கிறது.',
+      logoutSuccess: 'பாதுகாப்பாக வெளியேறிவிட்டீர்கள்.',
+      demoSuccess: 'கற்பனை மாதிரித் தரவுடன் டெமோ முறை திறக்கப்பட்டது.',
+      securityPoints: [
+        'scrypt முறையில் பாதுகாப்பான கடவுச்சொல் ஹாஷிங் — எளிய உரையாக சேமிக்கப்படாது.',
+        'உங்கள் கணக்கு பதிவுகள் பிற பயனர்களிடமிருந்து முழுமையாகப் பாதுகாக்கப்படுகின்றன.',
+        'UPI PIN, OTP, CVV அல்லது வங்கி கடவுச்சொல் ஒருபோதும் கேட்கப்படாது.',
+      ],
+      shieldCaptionTitle: 'தெளிவான கணக்கு அளவிலான பாதுகாப்பு',
+      shieldCaptionDesc:
+        'உங்கள் ஸ்கேன் வரலாறு, நம்பக வட்ட மறுஆய்வுகள் மற்றும் கற்றல் முன்னேற்றத்தைத் தனிப்பட்ட முறையில் நிர்வகிக்கவும்.',
+      backHome: 'முகப்புக்குத் திரும்பு',
     },
     dashboard: {
       title: 'பாதுகாப்பு டாஷ்போர்டு',
@@ -914,21 +1054,70 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       footerCopy: 'UPI Sentinel — डिजिटल भुगतान सुरक्षा प्लेटफॉर्म। दो बार सोचें। एक बार भुगतान करें।',
     },
     auth: {
-      loginTitle: 'UPI Sentinel में साइन इन करें',
-      registerTitle: 'अपना सुरक्षा खाता बनाएं',
-      loginSubtitle: 'अपने स्कैन इतिहास, भरोसेमंद संपर्कों और लर्निंग प्रगति तक पहुंचें।',
-      registerSubtitle: 'स्कैन सुरक्षित रूप से सहेजें और अभ्यास करें।',
+      loginTitle: 'वापसी पर स्वागत है!',
+      registerTitle: 'अपना खाता बनाएं',
+      loginSubtitle: 'आपकी डिजिटल भुगतान सुरक्षा यहीं से शुरू होती है।',
+      registerSubtitle: 'स्कैन इतिहास, भरोसेमंद संपर्कों और लर्निंग प्रगति को सहेजने के लिए अपना खाता बनाएं।',
       fullName: 'पूरा नाम',
+      fullNamePlaceholder: 'अपना पूरा नाम दर्ज करें',
       email: 'ईमेल पता',
+      emailPlaceholder: 'you@example.com',
       password: 'पासवर्ड',
+      passwordPlaceholder: 'कम से कम 8 अक्षर',
       confirmPassword: 'पासवर्ड की पुष्टि करें',
-      loginBtn: 'साइन इन',
+      confirmPasswordPlaceholder: 'पासवर्ड दोबारा दर्ज करें',
+      showPassword: 'पासवर्ड दिखाएं',
+      hidePassword: 'पासवर्ड छिपाएं',
+      rememberMe: 'मुझे याद रखें',
+      rememberMeHint: 'इस ब्राउज़र टैब में सत्र अवधि को 30 दिनों तक बढ़ाता है।',
+      forgotPassword: 'पासवर्ड भूल गए?',
+      forgotTitle: 'अपना पासवर्ड रीसेट करें',
+      forgotSubtitle: 'अपने खाते से जुड़ा ईमेल पता दर्ज करें।',
+      sendResetBtn: 'रीसेट जानकारी मांगें',
+      backToLogin: 'लॉगिन पर वापस जाएं',
+      forgotHonestBadge: 'प्रोटोटाइप सूचना',
+      loginBtn: 'लॉग इन',
       registerBtn: 'खाता बनाएं',
-      demoBtn: 'डेमो मोड खोलें',
+      loggingIn: 'साइन इन हो रहा है...',
+      creatingAccount: 'खाता बनाया जा रहा है...',
+      orDivider: 'या',
+      demoBtn: 'अतिथि / डेमो मोड में जारी रखें',
       demoNote: 'डेमो मोड बिना पंजीकरण के काल्पनिक नमूना रिकॉर्ड दिखाता है।',
-      switchToRegister: 'नए उपयोगकर्ता हैं? खाता बनाएं',
-      switchToLogin: 'पहले से खाता है? साइन इन करें',
+      switchToRegister: 'UPI Sentinel पर नए हैं?',
+      switchToRegisterLink: 'खाता बनाएं',
+      switchToLogin: 'पहले से खाता है?',
+      switchToLoginLink: 'लॉग इन करें',
+      termsPrefix: 'मैं',
+      termsLink: 'उपयोग की शर्तों',
+      termsAnd: 'और',
+      privacyLink: 'गोपनीयता नीति',
+      termsModalTitle: 'उपयोग की शर्तें व गोपनीयता नीति',
+      termsSummary:
+        'UPI Sentinel डिजिटल भुगतान से पहले सोचने में मदद करने हेतु स्वचालित जोखिम अनुमान प्रदान करता है। ये स्कोर वास्तविक बैंक खातों की पुष्टि नहीं करते और न ही सुरक्षा की गारंटी देते हैं।',
+      privacySummary:
+        'आपका पासवर्ड साल्टेड क्रिप्टोग्राफिक हैश (scrypt) के रूप में सुरक्षित सहेजा जाता है। स्कैन इतिहास और संपर्क केवल आपके खाते तक सीमित रहते हैं। UPI Sentinel कभी आपका यूपीआई पिन, ओटीपी या बैंकिंग पासवर्ड नहीं मांगता।',
+      closeBtn: 'बंद करें',
+      protectedNotice: 'अपने निजी डैशबोर्ड को देखने के लिए साइन इन करें या डेमो मोड खोलें।',
+      nameRequired: 'कृपया अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।',
+      emailRequired: 'कृपया अपना ईमेल पता दर्ज करें।',
+      emailInvalid: 'कृपया एक मान्य ईमेल पता दर्ज करें।',
+      passwordRequired: 'कृपया अपना पासवर्ड दर्ज करें।',
+      passwordMinLength: 'पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।',
       passwordMismatch: 'पासवर्ड मेल नहीं खाते।',
+      termsRequired: 'आगे बढ़ने के लिए कृपया शर्तों और गोपनीयता नीति से सहमत हों।',
+      loginSuccess: 'वापसी पर स्वागत है! सफलतापूर्वक साइन इन हो गया।',
+      registerSuccess: 'खाता बन गया! आपके डैशबोर्ड पर भेजा जा रहा है।',
+      logoutSuccess: 'आप सुरक्षित रूप से लॉग आउट हो गए हैं।',
+      demoSuccess: 'काल्पनिक नमूना डेटा के साथ डेमो मोड खुला।',
+      securityPoints: [
+        'साल्टेड scrypt पासवर्ड हैशिंग — कभी सादे टेक्स्ट में नहीं सहेजा जाता।',
+        'निजी रिकॉर्ड केवल आपके प्रमाणित खाते तक सीमित।',
+        'कभी भी UPI PIN, OTP, CVV या बैंक पासवर्ड नहीं मांगा जाता।',
+      ],
+      shieldCaptionTitle: 'स्पष्टता के साथ खाता-स्तरीय सुरक्षा',
+      shieldCaptionDesc:
+        'अपना स्कैन इतिहास, ट्रस्टेड सर्कल समीक्षाएं और लर्निंग प्रगति सुरक्षित व व्यवस्थित रखें।',
+      backHome: 'होम पर वापस जाएं',
     },
     dashboard: {
       title: 'सुरक्षा डैशबोर्ड',
