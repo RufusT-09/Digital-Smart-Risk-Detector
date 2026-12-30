@@ -1,47 +1,45 @@
-# GOTCHA — Digital Decision Awareness Assistant
+# UPI Sentinel
 
-**"Don't Just Click. Understand Before You Agree."**
+**Think Before You Pay. Stay Protected.**
 
-GOTCHA helps users inspect digital agreements, Terms and Conditions, privacy policies, subscriptions, app permission descriptions, and side-by-side offers—always pairing plain-English explanations with verbatim evidence from the supplied document.
-
-> **Important Notice**: GOTCHA is an informational awareness assistant, not a lawyer or financial adviser. It does not inspect live device permissions or application code beyond the text you supply.
+UPI Sentinel is an AI-powered digital payment safety and fraud prevention platform built with React, TypeScript, Vite, Tailwind CSS, Express, SQLite (`node:sqlite`), Tesseract.js OCR, and server-side Gemini API integration.
 
 ## Features
 
-- **PDF Contract Analyzer**: Multi-page PDF extraction in memory with page references (`[Page N]`), magic-byte validation, and 10 MB upload limit.
-- **Terms & Conditions Summarizer**: Structured 10-part summary keeping exceptions and conditions intact.
-- **Digital Decision Assistant**: Explains app permission prompts, free-trial popups, shopping return rules, and privacy notices.
-- **Hidden Cost Detector**: Identifies free trials, automatic renewals, recurring rates, cancellation charges, late fees, and processing fees. Shows `"Amount not specified"` when prices are missing.
-- **Personal Data Awareness Map**: Visualizes 8 privacy categories (`Location`, `Email`, `Contact`, `Device`, `Personal ID`, `Usage`, `Financial`, `Third-party data sharing`), clearly distinguishing mentioned, ambiguous, and absent terms.
-- **Evidence-Based Risk Highlights**: Every highlight presents the original clause, plain-English explanation, why it matters, what to check, and automated verbatim match status.
-- **What Happens If I Agree?**: Hedged consequence walkthrough grounded strictly in supplied clauses.
-- **Question Generator**: Interactive checklist tailored to the clauses detected in the document.
-- **Ask GOTCHA**: Document-grounded Q&A citing exact supporting sentences—or clearly stating when insufficient information exists.
-- **Risk Comparison Mode**: Side-by-side comparison across 8 dimensions supporting both text and PDF inputs.
+- **Landing Page & Demo Mode** — Explore immediately without registering via one-click Demo Mode seeded with clearly labeled fictional sample records.
+- **Multilingual UI & Cross-Language Analysis (EN / தமிழ் / हिन्दी)** — Switch the entire interface across English, Tamil, and Hindi. Analyze a message written in one language and request explanations in another while keeping risk scoring consistent.
+- **AI Scam Message Analyzer** — Transparent weighted backend scoring combined with Gemini structured JSON explanations (with automatic, clearly labeled rule-based fallback if the AI service is unavailable). Includes 15 one-click fictional examples (10 scam + 5 legitimate).
+- **Screenshot Scanner** — Drag-and-drop PNG/JPG/JPEG upload (5 MB max, MIME & magic-byte validation), preview, Gemini Vision OCR with real in-browser Tesseract.js fallback, editable extracted text, and full risk analysis.
+- **Payment Context Risk Assessment** — Evaluates payment amount, recipient familiarity, purpose, request source, urgency, emotional pressure, PIN/QR-to-receive requests, and remote-access app prompts.
+- **Emotional Manipulation Detector** — Identifies Fear, Urgency, Reward, Authority Impersonation, Trust Exploitation, and Threats with text excerpts and localized explanations.
+- **Scam Pattern Explainer & Quiz** — 10 educational categories in English, Tamil, and Hindi plus an interactive quiz.
+- **Trusted Circle (Simulated Prototype)** — Add trusted contacts, grant explicit consent before sharing a scan record, and simulate in-app review responses. No real SMS, WhatsApp, or email notifications are sent.
+- **Scam Learning Centre** — 10 interactive fictional scenarios with SQLite-backed completion tracking, accuracy, and points.
+- **Scan History, Profile & Privacy Controls** — Search, filter, inspect details, delete individual records or clear all history, update language preference, and review privacy disclosures.
 
-## Tech Stack (Live App Runtime)
+## Security Safeguards
 
-- **Backend**: Node.js, Express, TypeScript (`server.ts`, `server/*.ts`)
-- **PDF Processing**: `pdfjs-dist` (in-memory page-by-page extraction)
-- **AI**: Google Gemini API (`@google/genai` SDK via Interactions API on the server)
-- **Frontend**: React 19, Vite, Tailwind CSS v4, Lucide Icons, Recharts
+- Server-side Gemini API calls only (`process.env.GEMINI_API_KEY`); no keys exposed to the browser.
+- Per-user salted `scrypt` password hashing and HMAC-SHA256 Bearer session tokens stored in memory only.
+- Parameterized SQLite queries across all tables with strict user-ownership checks (`WHERE id = ? AND user_id = ?`).
+- User-submitted messages and screenshot text are treated strictly as untrusted data and never executed or opened as links.
+- Never collects, transmits, or stores UPI PIN, OTP, CVV, or banking passwords.
 
-## Commands
+## Running Locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Run analyzer unit tests
-npx tsx tests/analyzer.test.ts
-
-# Start development server (port 3000)
 npm run dev
-
-# Build for production
-npm run build
 ```
 
-## Environment Variables
+For production build:
 
-Configure `GEMINI_API_KEY` via **Settings > Secrets** (or `.env` locally; see `.env.example`). Keys are accessed exclusively on the server.
+```bash
+npm run build
+npm start
+```
+
+Configure optional environment variables (see `.env.example`):
+
+- `GEMINI_API_KEY` — Enables live Gemini explanations and Vision OCR. When unset, the app transparently runs local rule-based scoring and in-browser Tesseract.js OCR.
+- `PORT` — Server port (defaults to `3000`).
