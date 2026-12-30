@@ -1,6 +1,6 @@
 {
-  "name": "UPI Sentinel",
-  "description": "AI-powered digital payment safety and fraud prevention platform with multilingual scam analysis, screenshot OCR, payment context risk assessment, and emotional manipulation detection.",
+  "name": "GOTCHA",
+  "description": "Don't Just Click. Understand Before You Agree. An AI-powered digital decision awareness assistant that analyzes contracts, terms, privacy policies, costs, and permissions with verified original-clause evidence.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

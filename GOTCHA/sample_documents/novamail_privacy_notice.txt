@@ -1,0 +1,19 @@
+NOVAMAIL PRIVACY NOTICE (FICTIONAL SAMPLE)
+
+1. Purpose of This Notice
+NovaMail is a free web and mobile messaging application. Because the core product is provided without a subscription fee, this notice explains how we collect, use, and share information to sustain and improve the platform.
+
+2. Information We Collect
+When you register and use NovaMail, we collect your email address, full name, phone number, address book contacts list (if you enable contact syncing), device ID, hardware model, operating system, browser type, cookies, IP address, approximate location inferred from IP address, and usage information including interaction logs and clickstream activity. We do not explicitly require credit card details for the free tier.
+
+3. How We Use Information
+We use collected data for account management, spam and fraud prevention, customer support, analytics and product improvement, and displaying tailored marketing and personalized advertising within the app interface.
+
+4. Sharing With Third Parties
+We may share information with cloud hosting providers, analytics providers, advertising networks, and trusted partners who assist us with technical operations and promotional campaigns. In the event of a merger or corporate transaction, user data may be transferred to the acquiring organization.
+
+5. Data Retention and User Choices
+We retain account data for as long as reasonably necessary to fulfill operational, legal, or business purposes. You may request account deletion through settings, although backup copies and certain technical logs may persist for an unspecified period where permitted by law.
+
+6. Restrictions and Pricing Changes
+NovaMail currently offers free core messaging, though optional storage upgrades or future business tiers may introduce recurring fees with advance notice. Automated scraping or bulk messaging is strictly prohibited.

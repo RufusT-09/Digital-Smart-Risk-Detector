@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GOTCHA — Understand Before You Agree</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="#home" class="brand">
+          <span class="brand-mark" aria-hidden="true">&#10003;</span>
+          <span>GOTCHA</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#home">Home</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#about">About</a>
+        </nav>
+        <a href="#workspace" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section id="home" class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="kicker">Evidence-based document &amp; decision awareness</p>
+            <h1>Don't Just Click. Understand Before You Agree.</h1>
+            <p class="hero-subtitle">
+              Your AI-powered digital decision awareness assistant. Understand hidden conditions,
+              unexpected costs, and privacy implications before making digital decisions.
+            </p>
+            <div class="hero-actions">
+              <a href="#workspace" class="btn btn-primary">Analyse a Document</a>
+              <a href="#features" class="btn btn-ghost">Explore Features</a>
+            </div>
+            <p class="hero-note">
+              Informational assistant only &middot; Not legal or financial advice &middot;
+              Uploaded PDFs are processed in memory and not stored permanently.
+            </p>
+          </div>
+          <div class="hero-preview">
+            <p class="preview-label">Sample Evidence Highlight</p>
+            <blockquote class="preview-quote">
+              "Unless you cancel at least 48 hours before the free trial ends, your subscription
+              will automatically renew into a paid monthly plan at $19.99 per month."
+            </blockquote>
+            <div class="preview-meta">
+              <div>
+                <strong>Simple Explanation</strong>
+                <p>Billing may start automatically once the free trial ends if you do not cancel in time.</p>
+              </div>
+              <div>
+                <strong>Why It Matters</strong>
+                <p>Check the exact 48-hour cancellation deadline and recurring price before starting.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Mode Analysis Workspace -->
+      <section id="workspace" class="workspace-section">
+        <div class="container narrow">
+          <div class="section-head">
+            <h2>Analyse a Digital Agreement</h2>
+            <p>
+              Upload a PDF, paste terms or policies, inspect an app permission prompt, or compare
+              two offers side-by-side.
+            </p>
+          </div>
+
+          <div class="privacy-notice" role="note">
+            Please avoid uploading sensitive personal information (such as ID numbers, passwords,
+            or bank account credentials). Files are processed strictly in memory.
+          </div>
+
+          {% if error %}
+          <div class="alert-error" role="alert">{{ error }}</div>
+          {% endif %}
+
+          <div class="tab-bar" role="tablist" aria-label="Analysis modes">
+            <button type="button" class="tab-btn active" data-tab="tab-pdf" role="tab" aria-selected="true">
+              A. Upload PDF
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-text" role="tab" aria-selected="false">
+              B. Paste Text
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-permissions" role="tab" aria-selected="false">
+              C. Check Permissions
+            </button>
+            <button type="button" class="tab-btn" data-tab="tab-compare" role="tab" aria-selected="false">
+              D. Compare Offers
+            </button>
+          </div>
+
+          <div class="card workspace-card">
+            <!-- A. Upload PDF -->
+            <div id="tab-pdf" class="tab-panel active">
+              <form action="{{ url_for('analyze_pdf_route') }}" method="POST" enctype="multipart/form-data" class="analysis-form">
+                <label class="field-label" for="pdf-title">Document name (optional)</label>
+                <input id="pdf-title" type="text" name="title" class="input" placeholder="e.g., Rental Agreement 2026" />
+
+                <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop PDF here or click to browse">
+                  <input id="pdf-file" type="file" name="pdf_file" accept="application/pdf,.pdf" class="file-input-hidden" required />
+                  <p class="drop-title" id="drop-file-name">Drop your PDF here, or click to browse</p>
+                  <p class="drop-hint">Multi-page PDFs supported &middot; Max 10 MB &middot; Embedded text only</p>
+                </div>
+
+                <div class="form-footer">
+                  <span class="muted-small">Invalid, empty, or scanned PDFs are flagged clearly.</span>
+                  <button type="submit" class="btn btn-primary">Analyse PDF</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- B. Paste Text -->
+            <div id="tab-text" class="tab-panel">
+              <form action="{{ url_for('analyze_text_route') }}" method="POST" class="analysis-form">
+                {% if samples %}
+                <div class="sample-row">
+                  <span class="muted-small">Load a fictional sample:</span>
+                  <div class="sample-buttons">
+                    {% for sample in samples %}
+                    <button
+                      type="button"
+                      class="btn-sample"
+                      data-sample-title="{{ sample.title }}"
+                      data-sample-text="{{ sample.text | e }}"
+                    >
+                      {{ sample.id.replace('_', ' ').title() }}
+                    </button>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+
+                <label class="field-label" for="text-title">Document title (optional)</label>
+                <input id="text-title" type="text" name="title" class="input" placeholder="e.g., CloudStream Pro Terms" />
+
+                <div class="label-row">
+                  <label class="field-label" for="document-text">Terms, privacy policy, or contract text</label>
+                  <span id="word-counter" class="mono-small">0 words</span>
+                </div>
+                <textarea
+                  id="document-text"
+                  name="document_text"
+                  rows="10"
+                  class="textarea"
+                  placeholder="Paste Terms and Conditions, privacy policy wording, or contract clauses here..."
+                  required
+                ></textarea>
+
+                <div class="form-footer">
+                  <button type="button" id="clear-text-btn" class="btn-link">Clear text</button>
+                  <button type="submit" class="btn btn-primary">Analyse Text</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- C. Check Permissions -->
+            <div id="tab-permissions" class="tab-panel">
+              <form action="{{ url_for('analyze_permissions_route') }}" method="POST" class="analysis-form">
+                <div class="sample-row">
+                  <span class="muted-small">Quick examples:</span>
+                  <div class="sample-buttons">
+                    <button
+                      type="button"
+                      class="btn-sample perm-preset"
+                      data-type="App Permission"
+                      data-title="Background Location Access"
+                      data-text="Allow QuickCart Rewards to access precise location even when the app is not in use, to deliver nearby store alerts and personalized offers."
+                    >
+                      Location Access
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-sample perm-preset"
+                      data-type="Free-Trial Offer"
+                      data-title="3-Day Free Trial Popup"
+                      data-text="Start your 3-day FREE trial today! Card required. After 3 days, you'll be billed $79.99/year automatically unless cancelled in account settings."
+                    >
+                      Free-Trial Popup
+                    </button>
+                  </div>
+                </div>
+
+                <div class="two-col">
+                  <div>
+                    <label class="field-label" for="decision-type">Decision type</label>
+                    <select id="decision-type" name="decision_type" class="input">
+                      <option>App Permission</option>
+                      <option>Free-Trial Offer</option>
+                      <option>Subscription Condition</option>
+                      <option>Online Shopping Policy</option>
+                      <option>Privacy Notice</option>
+                      <option>Digital Service Agreement</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="perm-title">Label (optional)</label>
+                    <input id="perm-title" type="text" name="title" class="input" placeholder="e.g., Retail App Location Prompt" />
+                  </div>
+                </div>
+
+                <label class="field-label" for="permission-text">Permission or offer wording</label>
+                <textarea
+                  id="permission-text"
+                  name="permission_text"
+                  rows="6"
+                  class="textarea"
+                  placeholder="Paste the exact permission dialog, free-trial notice, or return policy..."
+                  required
+                ></textarea>
+
+                <div class="form-footer">
+                  <span class="muted-small">Explains only the supplied text — does not inspect live device permissions.</span>
+                  <button type="submit" class="btn btn-primary">Explain Decision</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- D. Compare Offers -->
+            <div id="tab-compare" class="tab-panel">
+              <form action="{{ url_for('compare_route') }}" method="POST" enctype="multipart/form-data" class="analysis-form">
+                {% if comparison_sample.text_a %}
+                <div class="sample-row">
+                  <span class="muted-small">Preview comparison:</span>
+                  <button
+                    type="button"
+                    id="load-compare-sample"
+                    class="btn-sample"
+                    data-title-a="{{ comparison_sample.title_a }}"
+                    data-text-a="{{ comparison_sample.text_a | e }}"
+                    data-title-b="{{ comparison_sample.title_b }}"
+                    data-text-b="{{ comparison_sample.text_b | e }}"
+                  >
+                    Load Fictional Streaming Pair A vs. B
+                  </button>
+                </div>
+                {% endif %}
+
+                <div class="two-col">
+                  <div class="compare-pane">
+                    <h3>Agreement A</h3>
+                    <input type="text" id="title-a" name="title_a" class="input" placeholder="Name of Agreement A" />
+                    <input type="file" name="file_a" accept="application/pdf,.pdf" class="input file-compact" />
+                    <textarea id="text-a" name="text_a" rows="7" class="textarea" placeholder="Or paste Agreement A text here..."></textarea>
+                  </div>
+                  <div class="compare-pane">
+                    <h3>Agreement B</h3>
+                    <input type="text" id="title-b" name="title_b" class="input" placeholder="Name of Agreement B" />
+                    <input type="file" name="file_b" accept="application/pdf,.pdf" class="input file-compact" />
+                    <textarea id="text-b" name="text_b" rows="7" class="textarea" placeholder="Or paste Agreement B text here..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-footer">
+                  <span class="muted-small">Compares 8 dimensions objectively without declaring an incomplete offer safer.</span>
+                  <button type="submit" class="btn btn-primary">Compare Side-by-Side</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="loading-overlay" class="loading-overlay hidden" aria-live="polite">
+              <div class="spinner"></div>
+              <p id="loading-text">Extracting text and running cost, privacy, and clause analysis…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features" class="section-block">
+        <div class="container">
+          <div class="section-head">
+            <h2>Core Capabilities</h2>
+            <p>Everything needed to inspect digital fine print with source-backed clarity.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="card feature-card">
+              <h3>PDF Contract Analyzer</h3>
+              <p>Extracts multi-page PDF text via PyPDF with page references and highlights key clauses alongside plain-English explanations.</p>
+            </article>
+            <article class="card feature-card">
+              <h3>Terms &amp; Conditions Summarizer</h3>
+              <p>Generates a structured 10-part summary keeping restrictions, exceptions, refund rules, and renewal terms intact.</p>
+            </article>
+            <article class="card feature-card">
+              <h3>Digital Decision Assistant</h3>
+              <p>Breaks down app permission requests, free-trial banners, and checkout policies into what they generally permit and what to check.</p>
+            </article>
+            <article class="card feature-card">
+              <h3>Hidden Cost Detector</h3>
+              <p>Flags free trials, auto-renewals, processing charges, late fees, and cancellation penalties with conservative cost estimates.</p>
+            </article>
+            <article class="card feature-card">
+              <h3>Personal Data Awareness Map</h3>
+              <p>Checks 8 data categories and clearly marks each as mentioned, ambiguous, or not found in the supplied policy.</p>
+            </article>
+            <article class="card feature-card">
+              <h3>Ask GOTCHA</h3>
+              <p>Interactive Q&amp;A grounded strictly in your document, citing verbatim sentences or stating clearly when information is missing.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how-it-works" class="section-block section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>How It Works</h2>
+          </div>
+          <div class="steps-grid">
+            <div class="step-item">
+              <span class="step-num">01.</span>
+              <h3>Upload or paste</h3>
+              <p>Submit a PDF agreement, Terms text, permission prompt, or pair of offers.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">02.</span>
+              <h3>Analyse with evidence</h3>
+              <p>PyPDF extracts pages while cost, privacy, and Gemini analyzers review every clause.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">03.</span>
+              <h3>Verify original wording</h3>
+              <p>Quoted sentences are matched programmatically back to the supplied text.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">04.</span>
+              <h3>Ask before agreeing</h3>
+              <p>Review tailored questions, possible consequences, and Ask GOTCHA citations.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="about" class="section-block">
+        <div class="container narrow">
+          <h2>About GOTCHA</h2>
+          <p class="about-text">
+            GOTCHA does not replace legal counsel or label documents simply safe or unsafe. It
+            explains actual contractual conditions, surfaces potential financial and privacy
+            implications, marks missing or ambiguous wording honestly, and keeps original clause
+            evidence right beside every interpretation.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span><strong>GOTCHA</strong> &middot; Don't Just Click. Understand Before You Agree.</span>
+        <span>Informational awareness tool only &middot; Not legal or financial advice.</span>
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
