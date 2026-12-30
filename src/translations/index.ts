@@ -156,8 +156,6 @@ export interface Translations {
     notDetected: string;
     excerpt: string;
     whySuspicious: string;
-<<<<<<< HEAD
-=======
     explainTitle: string;
     explainSubtitle: string;
     whyScoreTitle: string;
@@ -179,7 +177,18 @@ export interface Translations {
     bandHigh: string;
     showBreakdown: string;
     hideBreakdown: string;
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    highlighterTitle: string;
+    highlighterSubtitle: string;
+    highlightHighRisk: string;
+    highlightUrgency: string;
+    highlightSensitive: string;
+    clickPhraseHint: string;
+    selectedPhraseTitle: string;
+    detectedPhrasesListTitle: string;
+    noPhrasesDetected: string;
+    contextCautionNote: string;
+    originalMessageLabel: string;
+    clearSelection: string;
   };
   scanner: {
     title: string;
@@ -535,8 +544,6 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       notDetected: 'Not detected',
       excerpt: 'Relevant text',
       whySuspicious: 'Why this matters',
-<<<<<<< HEAD
-=======
       explainTitle: 'Explainable AI Risk Score',
       explainSubtitle: 'Transparent breakdown of how each detected factor contributed to the 0–100 estimate.',
       whyScoreTitle: 'Why this score was assigned',
@@ -558,7 +565,18 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       bandHigh: 'HIGH (68–100)',
       showBreakdown: 'Show breakdown',
       hideBreakdown: 'Hide breakdown',
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+      highlighterTitle: 'Suspicious Phrase Highlighter',
+      highlighterSubtitle: 'Click any highlighted phrase inside your original message to see why it may be suspicious.',
+      highlightHighRisk: 'High-risk indicator',
+      highlightUrgency: 'Urgency / pressure',
+      highlightSensitive: 'Sensitive info request',
+      clickPhraseHint: 'Select a highlighted phrase above or from the list below to inspect its explanation.',
+      selectedPhraseTitle: 'Selected phrase explanation',
+      detectedPhrasesListTitle: 'Detected phrases & explanations',
+      noPhrasesDetected: 'No suspicious phrases were highlighted in this message. Keep in mind that text alone cannot verify the sender.',
+      contextCautionNote: 'A single highlighted phrase does not automatically make a message fraudulent. Always evaluate the surrounding context and verify independently.',
+      originalMessageLabel: 'Original message (preserved verbatim)',
+      clearSelection: 'Clear selection',
     },
     scanner: {
       title: 'Screenshot Scanner',
@@ -899,8 +917,6 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       notDetected: 'கண்டறியப்படவில்லை',
       excerpt: 'தொடர்புடைய உரை',
       whySuspicious: 'ஏன் கவனம் தேவை',
-<<<<<<< HEAD
-=======
       explainTitle: 'விளக்கக்கூடிய AI ஆபத்து மதிப்பெண்',
       explainSubtitle: '0–100 மதிப்பீட்டிற்கு ஒவ்வொரு காரணியும் எவ்வாறு பங்களித்தது என்பதற்கான வெளிப்படையான பகுப்பு.',
       whyScoreTitle: 'இந்த மதிப்பெண் வழங்கப்பட்ட காரணம்',
@@ -922,7 +938,18 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       bandHigh: 'அதிகம் (68–100)',
       showBreakdown: 'பகுப்பைக் காட்டு',
       hideBreakdown: 'பகுப்பை மறை',
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+      highlighterTitle: 'சந்தேக சொற்றொடர் முன்னிலைப்படுத்தி',
+      highlighterSubtitle: 'அதன் விளக்கத்தைப் பார்க்க மூலச் செய்தியில் முன்னிலைப்படுத்தப்பட்ட எந்தச் சொற்றொடரையும் கிளிக் செய்யவும்.',
+      highlightHighRisk: 'அதிக ஆபத்து அறிகுறி',
+      highlightUrgency: 'அவசரம் / அழுத்தம்',
+      highlightSensitive: 'ரகசிய தகவல் கோரிக்கை',
+      clickPhraseHint: 'விளக்கத்தைப் பார்க்க மேலுள்ள முன்னிலைப்படுத்தப்பட்ட சொற்றொடர் அல்லது கீழுள்ள பட்டியலைத் தேர்ந்தெடுக்கவும்.',
+      selectedPhraseTitle: 'தேர்ந்தெடுக்கப்பட்ட சொற்றொடர் விளக்கம்',
+      detectedPhrasesListTitle: 'கண்டறியப்பட்ட சொற்றொடர்கள் & விளக்கங்கள்',
+      noPhrasesDetected: 'இந்த செய்தியில் சந்தேக சொற்றொடர்கள் எதுவும் முன்னிலைப்படுத்தப்படவில்லை. உரையால் மட்டும் அனுப்பியவரை உறுதிப்படுத்த முடியாது.',
+      contextCautionNote: 'ஒரு சொற்றொடர் மட்டுமே முழுச் செய்தியையும் மோசடியாக உறுதிப்படுத்தாது. சுற்றியுள்ள சூழலை ஆராய்ந்து தனியாகச் சரிபார்க்கவும்.',
+      originalMessageLabel: 'மூலச் செய்தி (மாற்றம் இன்றி)',
+      clearSelection: 'தேர்வை நீக்கு',
     },
     scanner: {
       title: 'ஸ்கிரீன்ஷாட் ஸ்கேனர்',
@@ -1248,8 +1275,6 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       notDetected: 'नहीं पाया गया',
       excerpt: 'संबंधित अंश',
       whySuspicious: 'यह क्यों महत्वपूर्ण है',
-<<<<<<< HEAD
-=======
       explainTitle: 'समझाने योग्य AI जोखिम स्कोर',
       explainSubtitle: '0–100 के अनुमान में प्रत्येक कारक का कितना योगदान है, इसका पारदर्शी विवरण।',
       whyScoreTitle: 'यह स्कोर क्यों दिया गया',
@@ -1271,7 +1296,18 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       bandHigh: 'उच्च (68–100)',
       showBreakdown: 'विवरण दिखाएं',
       hideBreakdown: 'विवरण छिपाएं',
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+      highlighterTitle: 'संदिग्ध वाक्यांश हाइलाइटर',
+      highlighterSubtitle: 'यह जानने के लिए कि कोई वाक्यांश क्यों संदिग्ध हो सकता है, मूल संदेश में हाइलाइट किए गए हिस्से पर क्लिक करें।',
+      highlightHighRisk: 'उच्च-जोखिम संकेत',
+      highlightUrgency: 'जल्दबाजी / दबाव',
+      highlightSensitive: 'संवेदनशील जानकारी अनुरोध',
+      clickPhraseHint: 'व्याख्या देखने के लिए ऊपर किसी हाइलाइट किए गए वाक्यांश या नीचे दी गई सूची से चुनें।',
+      selectedPhraseTitle: 'चयनित वाक्यांश की व्याख्या',
+      detectedPhrasesListTitle: 'पहचाने गए वाक्यांश और व्याख्याएं',
+      noPhrasesDetected: 'इस संदेश में कोई संदिग्ध वाक्यांश हाइलाइट नहीं किया गया है। ध्यान रखें कि केवल टेक्स्ट से प्रेषक की पुष्टि नहीं हो सकती।',
+      contextCautionNote: 'केवल एक हाइलाइट किया गया वाक्यांश पूरे संदेश को अपने-आप धोखाधड़ी नहीं बनाता। आसपास के संदर्भ की जांच करें और स्वतंत्र रूप से पुष्टि करें।',
+      originalMessageLabel: 'मूल संदेश (ज्यों का त्यों)',
+      clearSelection: 'चयन हटाएं',
     },
     scanner: {
       title: 'स्क्रीनशॉट स्कैनर',

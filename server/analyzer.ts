@@ -24,8 +24,6 @@ export interface AnalysisIndicator {
   group: 'credential' | 'payment' | 'link' | 'urgency' | 'pretext' | 'authority' | 'benign';
 }
 
-<<<<<<< HEAD
-=======
 export type RiskFactorKey =
   | 'urgency_pressure'
   | 'unknown_sender'
@@ -64,7 +62,19 @@ export interface RiskScoreExplanation {
   uncertain_items: string[];
 }
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+export type HighlightCategory = 'high_risk' | 'urgency' | 'sensitive_info';
+
+export interface HighlightedPhrase {
+  id: string;
+  text: string;
+  start: number;
+  end: number;
+  category: HighlightCategory;
+  label: string;
+  explanation: string;
+  context_note?: string;
+}
+
 export interface StructuredAnalysisResult {
   risk_score: number;
   risk_level: RiskLevel;
@@ -80,10 +90,9 @@ export interface StructuredAnalysisResult {
   warning_signs: string[];
   recommendation: string;
   uncertainty_note: string;
-<<<<<<< HEAD
-=======
   risk_breakdown: RiskScoreExplanation;
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+  analyzed_text?: string;
+  highlighted_phrases: HighlightedPhrase[];
   input_language: LangCode;
   explanation_language: LangCode;
 }
@@ -474,12 +483,6 @@ const RECOMMENDATIONS: Record<RiskLevel, Record<LangCode, string>> = {
   },
 };
 
-<<<<<<< HEAD
-export function analyzeTextRules(
-  rawText: string,
-  inputLanguage?: LangCode,
-  explanationLanguage: LangCode = 'en'
-=======
 const FACTOR_META: Record<
   RiskFactorKey,
   { labels: Record<LangCode, string>; maxPoints: number }
@@ -671,12 +674,450 @@ function finalizeBreakdownShares(factors: RiskFactorBreakdown[]): RiskFactorBrea
   }));
 }
 
+interface PhrasePatternDef {
+  id: string;
+  category: HighlightCategory;
+  priority: number;
+  patterns: RegExp[];
+  label: Record<LangCode, string>;
+  explanation: Record<LangCode, string>;
+  skipIfNegated?: boolean;
+}
+
+const PHRASE_PATTERNS: PhrasePatternDef[] = [
+  // ---- RED: High-risk indicators ----
+  {
+    id: 'pin_to_receive_trap',
+    category: 'high_risk',
+    priority: 100,
+    skipIfNegated: true,
+    patterns: [
+      /\b(enter|type|share|provide|give)\s+(your\s+)?(upi[\s-]?pin|mpin|pin)\s+to\s+(receive|get|claim|accept|credit|unlock)\b[^.!?\n]{0,24}/gi,
+      /\b(upi[\s-]?pin|mpin)\s+to\s+(receive|get|claim|refund|cashback)\b[^.!?\n]{0,20}/gi,
+      /(பணம்\s*பெற|ரீபண்ட்\s*பெற|கேஷ்பேக்\s*பெற).{0,25}(யூபிஐ\s*பின்|UPI\s*PIN|பின்\s*எண்)/gi,
+      /(पैसे\s*पाने|पैसे\s*प्राप्त\s*करने|रिफंड\s*पाने).{0,25}(यूपीआई\s*पिन|UPI\s*PIN|पिन)/gi,
+    ],
+    label: {
+      en: 'UPI PIN requested to receive money',
+      ta: 'பணம் பெற UPI PIN கோரப்படுகிறது',
+      hi: 'पैसे पाने के लिए UPI PIN मांगा जा रहा है',
+    },
+    explanation: {
+      en: 'You never need to enter your UPI PIN to receive money or a refund. A PIN only authorizes outgoing payments from your account.',
+      ta: 'பணம் அல்லது ரீபண்ட் பெற ஒருபோதும் UPI PIN உள்ளிடத் தேவையில்லை. உங்கள் கணக்கிலிருந்து பணம் அனுப்ப மட்டுமே PIN பயன்படுகிறது.',
+      hi: 'पैसे या रिफंड प्राप्त करने के लिए कभी भी UPI PIN दर्ज नहीं करना पड़ता। PIN केवल आपके खाते से पैसे भेजने के लिए होता है।',
+    },
+  },
+  {
+    id: 'account_blocked_phrase',
+    category: 'high_risk',
+    priority: 95,
+    skipIfNegated: false,
+    patterns: [
+      /\b(your\s+)?(bank\s+)?(account|card|upi|wallet|sim|number|electricity|power)\s+(will\s+be|has\s+been|is\s+being|may\s+be)\s+(blocked|suspended|deactivated|frozen|disconnected|closed|terminated)\b/gi,
+      /\b(account|card|upi|sim)\s+(blocked|suspended|deactivated|frozen)\b/gi,
+      /(உங்கள்\s*)?(வங்கி\s*)?(கணக்கு|கார்டு|UPI|சிம்|மின்\s*இணைப்பு).{0,20}(முடக்கப்படும்|நிறுத்தப்படும்|துண்டிக்கப்படும்|மூடப்படும்)/gi,
+      /(आपका\s*)?(बैंक\s*)?(खाता|अकाउंट|कार्ड|UPI|सिम|बिजली).{0,20}(बंद\s*हो\s*जाएगा|ब्लॉक\s*हो\s*जाएगा|निलंबित|फ्रीज|काट\s*दी\s*जाएगी)/gi,
+    ],
+    label: {
+      en: 'Account suspension or block threat',
+      ta: 'கணக்கு முடக்க மிரட்டல்',
+      hi: 'खाता बंद या ब्लॉक होने की धमकी',
+    },
+    explanation: {
+      en: 'Scammers claim your account or service will be blocked to trigger panic and rush you into clicking a link or sharing secrets.',
+      ta: 'பயத்தை உருவாக்கி அவசரமாக இணைப்பைத் தொடவோ ரகசிய தகவல்களைப் பகிரவோ வைப்பதற்காக கணக்கு முடக்கப்படும் என மிரட்டுகிறார்கள்.',
+      hi: 'घबराहट पैदा करके आपसे जल्दी लिंक क्लिक कराने या जानकारी निकलवाने के लिए खाता ब्लॉक होने का डर दिखाया जाता है।',
+    },
+  },
+  {
+    id: 'qr_receive_phrase',
+    category: 'high_risk',
+    priority: 94,
+    skipIfNegated: true,
+    patterns: [
+      /\bscan\s+(this\s+|the\s+)?qr(\s+code)?\s+(to\s+(receive|get|claim|accept|credit|refund)|for\s+(refund|cashback|prize|payment))/gi,
+      /\bscan\s+(this\s+|the\s+)?qr\s+code\b/gi,
+      /(QR|க்யூஆர்).{0,22}(ஸ்கேன்\s*செய்யவும்|ஸ்கேன்\s*செய்க|ஸ்கேன்\s*செய்து)/gi,
+      /(QR|क्यूआर).{0,22}(स्कैन\s*करें|स्कैन\s*कीजिए|स्कैन\s*करके)/gi,
+    ],
+    label: {
+      en: 'Suspicious QR code instruction',
+      ta: 'சந்தேகத்திற்குரிய QR குறியீடு வழிமுறை',
+      hi: 'संदिग्ध QR कोड निर्देश',
+    },
+    explanation: {
+      en: 'Scanning a QR code and entering your PIN sends money out of your bank account—it is never used to receive refunds or prizes.',
+      ta: 'QR குறியீட்டை ஸ்கேன் செய்து PIN உள்ளிடுவது பணம் அனுப்புவதற்கு மட்டுமே; பணம் பெறுவதற்கு அல்ல.',
+      hi: 'QR कोड स्कैन करके PIN डालना पैसे भेजने के लिए होता है, पैसे या रिफंड पाने के लिए नहीं।',
+    },
+  },
+  {
+    id: 'claim_reward_phrase',
+    category: 'high_risk',
+    priority: 90,
+    skipIfNegated: true,
+    patterns: [
+      /\b(claim\s+(your\s+)?(prize|reward|bonus|cashback|gift|lottery|jackpot)(\s+now|\s+today|\s+immediately)?)\b/gi,
+      /\b(congratulations|congrats)[^.!?\n]{0,40}\b(won|winner|selected|prize|reward|cashback|lottery)\b/gi,
+      /\b(double\s+your\s+money|guaranteed\s+returns?|lucky\s+draw\s+winner)\b/gi,
+      /(பரிசைப்\s*பெறவும்|பரிசு\s*வென்றுள்ளீர்கள்|கேஷ்பேக்\s*பெற|லாட்டரி\s*வெற்றி|இலவச\s*பரிசு)/gi,
+      /(अपना\s*इनाम\s*पाएं|इनाम\s*क्लेम\s*करें|लॉटरी\s*जीत|बधाई[^।\n]{0,25}(जीत|इनाम|कैशबैक)|दोगुना\s*मुनाफा)/gi,
+    ],
+    label: {
+      en: 'Unexpected reward or prize lure',
+      ta: 'எதிர்பாராத பரிசு அல்லது ஆசை காட்டும் சொற்றொடர்',
+      hi: 'अप्रत्याशित इनाम या प्रलोभन दावा',
+    },
+  explanation: {
+      en: 'Unexpected prize, lottery, or guaranteed-profit claims are commonly used to lure victims into paying fees or entering their UPI PIN.',
+      ta: 'எதிர்பாராத பரிசு அல்லது அதிக லாப வாக்குறுதிகள் கட்டணம் வசூலிக்கவோ PIN திருடவோ பயன்படுத்தப்படுகின்றன.',
+      hi: 'अप्रत्याशित इनाम, लॉटरी या निश्चित लाभ के दावे अक्सर फीस वसूलने या पिन चुराने के लिए किए जाते हैं।',
+    },
+  },
+  {
+    id: 'refund_waiting_phrase',
+    category: 'high_risk',
+    priority: 88,
+    skipIfNegated: true,
+    patterns: [
+      /\b(your\s+)?(pending\s+)?refund\s+(is\s+waiting|is\s+pending|is\s+approved|is\s+ready|has\s+been\s+initiated)[^.!?\n]{0,20}/gi,
+      /\b(claim|receive|collect)\s+(your\s+)?(pending\s+)?refund\b/gi,
+      /(உங்கள்\s*)?(ரீபண்ட்|பணம்\s*திரும்ப).{0,18}(காத்திருக்கிறது|நிலுவையில்|தயாராக|பெற\s*கிளிக்)/gi,
+      /(आपका\s*)?(रिफंड|वापसी).{0,18}(प्रतीक्षा|लंबित|तैयार|क्लेम\s*करें)/gi,
+    ],
+    label: {
+      en: 'Fake or unverified refund claim',
+      ta: 'உறுதிப்படுத்தப்படாத ரீபண்ட் கோரிக்கை',
+      hi: 'असत्यापित रिफंड दावा',
+    },
+    explanation: {
+      en: 'Genuine refunds return automatically to your original payment method—you never have to click links, scan QR codes, or approve requests to get one.',
+      ta: 'உண்மையான ரீபண்ட் தானாகவே உங்கள் வங்கி கணக்கிற்குத் திரும்பும்; அதற்காக இணைப்பைத் தொடவோ QR ஸ்கேன் செய்யவோ தேவையில்லை.',
+      hi: 'असली रिफंड अपने-आप आपके मूल भुगतान माध्यम में लौटता है; इसके लिए किसी लिंक, QR या अनुरोध की मंजूरी नहीं चाहिए।',
+    },
+  },
+  {
+    id: 'verification_fee_phrase',
+    category: 'high_risk',
+    priority: 92,
+    skipIfNegated: true,
+    patterns: [
+      /\b(pay|transfer|send)\s+(a\s+|an\s+|the\s+)?(small\s+)?(verification|processing|registration|release|unlock|clearance|customs|security)\s+(fee|charge|amount|deposit)\b/gi,
+      /\b(verification|processing|registration|customs)\s+(fee|charge)\b/gi,
+      /(சரிபார்ப்பு\s*கட்டணம்|செயலாக்க\s*கட்டணம்|பதிவு\s*கட்டணம்)/gi,
+      /(वेरिफिकेशन\s*फीस|प्रोसेसिंग\s*फीस|पंजीकरण\s*शुल्क|कस्टम\s*शुल्क)/gi,
+    ],
+    label: {
+      en: 'Upfront fee demand',
+      ta: 'முன்பண கட்டண கோரிக்கை',
+      hi: 'अग्रिम शुल्क की मांग',
+    },
+    explanation: {
+      en: 'Demanding a small upfront fee to unlock a job, parcel, loan, or refund is a classic advance-fee scam pattern.',
+      ta: 'வேலை, பார்சல், கடன் அல்லது பரிசு பெற முன்பணம் செலுத்தக் கூறுவது பொதுவான மோசடி முறையாகும்.',
+      hi: 'नौकरी, पार्सल, लोन या इनाम पाने के लिए पहले शुल्क मांगना एक आम धोखाधड़ी तरीका है।',
+    },
+  },
+  {
+    id: 'remote_app_phrase',
+    category: 'high_risk',
+    priority: 96,
+    skipIfNegated: true,
+    patterns: [
+      /\b(install|download|open)\s+(the\s+)?(anydesk|teamviewer|quicksupport|rustdesk|screen\s*share\s*app|support\s*app|apk)\b/gi,
+      /\bshare\s+your\s+screen\b/gi,
+      /(AnyDesk|TeamViewer|QuickSupport|ஸ்கிரீன்\s*ஷேர்).{0,20}(நிறுவ|பதிவிறக்க|இன்ஸ்டால்|பகிர)?/gi,
+      /(AnyDesk|TeamViewer|QuickSupport|स्क्रीन\s*शेयर).{0,20}(इंस्टॉल|डाउनलोड|चालू)?/gi,
+    ],
+    label: {
+      en: 'Remote-access app or screen share request',
+      ta: 'ரிமோட் ஆப் அல்லது திரை பகிர்வு கோரிக்கை',
+      hi: 'रिमोट-एक्सेस ऐप या स्क्रीन शेयर अनुरोध',
+    },
+    explanation: {
+      en: 'Remote-access apps let attackers watch your screen, read OTP messages, and initiate payments directly from your device.',
+      ta: 'ரிமோட் ஆப்கள் மூலம் மோசடியாளர்கள் உங்கள் திரையைப் பார்த்து OTP மற்றும் கட்டணங்களைக் கட்டுப்படுத்தலாம்.',
+      hi: 'रिमोट-एक्सेस ऐप से धोखेबाज आपकी स्क्रीन और ओटीपी देख सकते हैं और आपके फोन से भुगतान कर सकते हैं।',
+    },
+  },
+  {
+    id: 'collect_request_phrase',
+    category: 'high_risk',
+    priority: 91,
+    skipIfNegated: true,
+    patterns: [
+      /\b(approve|accept)\s+(the\s+|this\s+)?(upi\s+)?(collect\s+request|payment\s+request|mandate)\b/gi,
+      /(பண\s*கோரிக்கை|கலெக்ட்\s*ரிக்வெஸ்ட்).{0,18}(ஏற்க|அனுமதி)/gi,
+      /(कलेक्ट\s*रिक्वेस्ट|पेमेंट\s*रिक्वेस्ट).{0,18}(स्वीकार|अप्रूव|मंजूर)/gi,
+    ],
+    label: {
+      en: 'Collect request approval demand',
+      ta: 'UPI கலெக்ட் கோரிக்கை அனுமதி',
+      hi: 'कलेक्ट रिक्वेस्ट मंजूरी की मांग',
+    },
+    explanation: {
+      en: 'Approving a UPI collect request sends money out of your account instead of crediting money to it.',
+      ta: 'கலெக்ட் கோரிக்கையை அனுமதித்தால் பணம் உங்கள் கணக்கிலிருந்து வெளியேறும்; வராது.',
+      hi: 'UPI कलेक्ट रिक्वेस्ट स्वीकार करने से पैसे आपके खाते से कटते हैं, जमा नहीं होते।',
+    },
+  },
+  {
+    id: 'suspicious_link_phrase',
+    category: 'high_risk',
+    priority: 89,
+    skipIfNegated: true,
+    patterns: [
+      /\b(bit\.ly|tinyurl\.com|rb\.gy|goo\.gl|cutt\.ly|is\.gd|shorturl\.at)\/[^\s.,;!?)]+/gi,
+      /https?:\/\/[^\s]*?(kyc|verify|update|secure|bank|refund|reward|claim|alert|upi|pay)[^\s]*/gi,
+      /https?:\/\/[^\s]*?\.(xyz|top|tk|ml|ga|click|zip|shop|example|info|live)\b[^\s]*/gi,
+    ],
+    label: {
+      en: 'Suspicious or shortened external link',
+      ta: 'சந்தேகத்திற்குரிய வெளிப்புற இணைப்பு',
+      hi: 'संदिग्ध या छोटा किया गया बाहरी लिंक',
+    },
+    explanation: {
+      en: 'Shortened or look-alike links hide the real destination and often lead to phishing pages designed to steal banking details. Never open unknown payment links.',
+      ta: 'சுருக்கப்பட்ட அல்லது போலியான இணைப்புகள் உண்மையான முகவரியை மறைத்து உங்கள் வங்கி தகவல்களைத் திருடும் பக்கத்திற்கு அழைத்துச் செல்லலாம்.',
+      hi: 'छोटे या मिलते-जुलते लिंक असली वेबसाइट छिपाते हैं और अक्सर बैंकिंग जानकारी चुराने वाले फिशिंग पेज पर ले जाते हैं।',
+    },
+  },
+  {
+    id: 'legal_threat_phrase',
+    category: 'high_risk',
+    priority: 87,
+    skipIfNegated: false,
+    patterns: [
+      /\b(legal\s+action|arrest\s+warrant|police\s+case|fir\s+will\s+be\s+filed|cyber\s+crime\s+case)\b/gi,
+      /(சட்ட\s*நடவடிக்கை|கைது\s*வாரண்ட்|காவல்துறை\s*வழக்கு|அபராதம்)/gi,
+      /(कानूनी\s*कार्रवाई|गिरफ्तारी\s*वारंट|पुलिस\s*केस|एफआईआर\s*दर्ज)/gi,
+    ],
+    label: {
+      en: 'Legal or penalty threat',
+      ta: 'சட்ட நடவடிக்கை அல்லது அபராத மிரட்டல்',
+      hi: 'कानूनी कार्रवाई या दंड की धमकी',
+    },
+    explanation: {
+      en: 'Threats of arrest, FIR, or penalties are pressure tactics meant to scare recipients into paying without consulting family or official channels.',
+      ta: 'கைது அல்லது வழக்கு மிரட்டல்கள் பயமுறுத்தி உடனடியாகப் பணம் பறிக்கப் பயன்படுத்தப்படுகின்றன.',
+      hi: 'गिरफ्तारी या एफआईआर की धमकियां डराकर बिना जांचे-परखे पैसे वसूलने के लिए दी जाती हैं।',
+    },
+  },
+
+  // ---- YELLOW: Requests for sensitive information ----
+  {
+    id: 'share_otp_phrase',
+    category: 'sensitive_info',
+    priority: 86,
+    skipIfNegated: true,
+    patterns: [
+      /\b(share|send|enter|tell|forward|give|provide|read|verify)\s+(us\s+|me\s+)?(your\s+|the\s+)?(otp|one[\s-]?time[\s-]?password)(\s+now|\s+immediately|\s+code)?\b/gi,
+      /\b(otp|one[\s-]?time[\s-]?password)\s+(is\s+required|to\s+verify|to\s+reactivate|to\s+cancel)\b/gi,
+      /(ஓடிபி|OTP|ஒருமுறை\s*கடவுச்சொல்).{0,22}(பகிரவும்|பகிர்|அனுப்பவும்|அனுப்பு|சொல்லவும்|உள்ளிடவும்|கொடுக்கவும்)/gi,
+      /(ओटीपी|OTP|वन\s*टाइम\s*पासवर्ड).{0,22}(शेयर\s*करें|साझा\s*करें|भेजें|बताएं|दर्ज\s*करें|दें)/gi,
+    ],
+    label: {
+      en: 'Request for OTP',
+      ta: 'OTP (ஒருமுறை கடவுச்சொல்) கோரிக்கை',
+      hi: 'ओटीपी (OTP) साझा करने का अनुरोध',
+    },
+    explanation: {
+      en: 'An OTP acts like a temporary key to your account or transaction. Genuine banks, customer care, or refund teams never ask you to share an OTP.',
+      ta: 'OTP என்பது உங்கள் கணக்கின் தற்காலிக திறவுகோல். உண்மையான வங்கிகள் ஒருபோதும் OTP-ஐ கேட்பதில்லை.',
+      hi: 'OTP आपके खाते की अस्थायी चाबी होता है। असली बैंक या ग्राहक सेवा कभी आपसे OTP नहीं मांगते।',
+    },
+  },
+  {
+    id: 'share_pin_credential_phrase',
+    category: 'sensitive_info',
+    priority: 85,
+    skipIfNegated: true,
+    patterns: [
+      /\b(enter|share|send|type|tell|reveal|give|provide)\s+(your\s+|the\s+)?(upi[\s-]?pin|mpin|atm[\s-]?pin|pin|cvv|netbanking\s+password|banking\s+password|password)\b/gi,
+      /\b(share|send|provide|enter)\s+(your\s+)?(aadhaar|pan|debit\s+card|credit\s+card|card\s+number|bank\s+account)\s*(number|details|no\.?|info)?\b/gi,
+      /(UPI\s*PIN|யூபிஐ\s*பின்|பின்\s*எண்|CVV|சிவிவி|கடவுச்சொல்).{0,20}(உள்ளிட|பகிர|அனுப்ப|சொல்ல|கொடுக்க)/gi,
+      /(UPI\s*PIN|यूपीआई\s*पिन|पिन|सीवीवी|CVV|पासवर्ड|आधार|पैन).{0,20}(दर्ज\s*करें|शेयर\s*करें|साझा\s*करें|भेजें|बताएं|डालें)/gi,
+    ],
+    label: {
+      en: 'Request for sensitive credentials',
+      ta: 'ரகசிய வங்கி தகவல் கோரிக்கை',
+      hi: 'संवेदनशील बैंकिंग जानकारी का अनुरोध',
+    },
+    explanation: {
+      en: 'Sharing your UPI PIN, ATM PIN, CVV, password, or card details can let someone drain funds or hijack your account immediately.',
+      ta: 'UPI PIN, CVV, கடவுச்சொல் அல்லது கார்டு விவரங்களைப் பகிர்ந்தால் உங்கள் பணம் உடனடியாகத் திருடப்படலாம்.',
+      hi: 'UPI PIN, CVV, पासवर्ड या कार्ड विवरण साझा करने से आपके खाते से पैसे निकाले जा सकते हैं।',
+    },
+  },
+
+  // ---- ORANGE: Urgency or pressure tactics ----
+  {
+    id: 'complete_kyc_urgent_phrase',
+    category: 'urgency',
+    priority: 82,
+    skipIfNegated: true,
+    patterns: [
+      /\b(complete|update|verify|re-?kyc)\s+(your\s+)?(kyc|pan|aadhaar)(\s+(immediately|urgently|now|today|within\s+\d+\s*(min|minute|minutes|hour|hours|hrs)))?\b/gi,
+      /\bkyc\s+(is\s+)?(expired|pending|incomplete|due|mandatory|urgent)[^.!?\n]{0,18}/gi,
+      /(KYC|கே\.?ஒய்\.?சி).{0,22}(உடனடியாக|காலாவதி|புதுப்பிக்கவும்|முடிக்கவும்|நிலுவை)/gi,
+      /(KYC|केवाईसी).{0,22}(तुरंत|समाप्त|अपडेट\s*करें|पूरा\s*करें|लंबित)/gi,
+    ],
+    label: {
+      en: 'Urgent KYC update pressure',
+      ta: 'அவசர KYC புதுப்பிப்பு அழுத்தம்',
+      hi: 'तत्काल केवाईसी अपडेट का दबाव',
+    },
+    explanation: {
+      en: 'Urgent KYC requests via SMS or chat are a frequent pretext. Always check KYC status inside your official banking app or branch—never through unexpected links.',
+      ta: 'SMS அல்லது WhatsApp மூலம் உடனடி KYC புதுப்பிக்கக் கேட்பது பொதுவான மோசடி காரணம். அதிகாரப்பூர்வ வங்கி செயலியில் மட்டுமே சரிபார்க்கவும்.',
+      hi: 'SMS या चैट के जरिए तुरंत केवाईसी करने का दबाव अक्सर धोखाधड़ी होता है। हमेशा आधिकारिक ऐप या बैंक शाखा में ही जांचें।',
+    },
+  },
+  {
+    id: 'contact_care_urgent_phrase',
+    category: 'urgency',
+    priority: 80,
+    skipIfNegated: true,
+    patterns: [
+      /\b(contact|call|dial|reach)\s+(our\s+|the\s+)?(customer\s+care|helpline|support\s+team|bank\s+officer)(\s+(immediately|urgently|now|right\s+now|asap))?\b/gi,
+      /(வாடிக்கையாளர்\s*சேவை|உதவி\s*எண்ணை).{0,20}(உடனடியாக\s*அழைக்க|அழைக்கவும்|தொடர்பு\s*கொள்ளவும்)/gi,
+      /(कस्टमर\s*केयर|हेल्पलाइन).{0,20}(तुरंत\s*कॉल|संपर्क\s*करें|बात\s*करें)/gi,
+    ],
+    label: {
+      en: 'Urgent callback / support pressure',
+      ta: 'உடனடியாக உதவி எண்ணை அழைக்கும் அழுத்தம்',
+      hi: 'तत्काल कस्टमर केयर से संपर्क का दबाव',
+    },
+    explanation: {
+      en: 'Attackers put fake helpline numbers inside messages so victims call them directly. Use only the official number printed on your bank card or inside the official app.',
+      ta: 'போலி உதவி எண்களை செய்தியில் கொடுத்து உங்களை அழைக்க வைப்பார்கள். உங்கள் வங்கி அட்டை அல்லது அதிகாரப்பூர்வ செயலியில் உள்ள எண்ணை மட்டுமே பயன்படுத்தவும்.',
+      hi: 'धोखेबाज संदेश में फर्जी हेल्पलाइन नंबर देते हैं। केवल अपने बैंक कार्ड या आधिकारिक ऐप में दिए गए नंबर पर ही कॉल करें।',
+    },
+  },
+  {
+    id: 'deadline_urgency_phrase',
+    category: 'urgency',
+    priority: 70,
+    skipIfNegated: false,
+    patterns: [
+      /\b(within\s+\d+\s*(min|minute|minutes|hour|hours|hrs)|before\s+midnight|last\s+chance|final\s+warning|act\s+fast|expire(?:s)?\s+today|right\s+now|immediately|urgently|urgent)\b/gi,
+      /(உடனடியாக|அவசரம்|\d+\s*நிமிடங்களில்|இன்றே\s*கடைசி|கடைசி\s*எச்சரிக்கை|கடைசி\s*வாய்ப்பு)/gi,
+      /(तुरंत|अति\s*आवश्यक|\d+\s*मिनट\s*में|आज\s*अंतिम|अंतिम\s*चेतावनी|जल्दी\s*करें)/gi,
+    ],
+    label: {
+      en: 'Time pressure or urgency wording',
+      ta: 'அவசர காலக்கெடு அழுத்தம்',
+      hi: 'समय सीमा या जल्दबाजी का दबाव',
+    },
+    explanation: {
+      en: 'Urgent wording alone does not prove a message is a scam—check surrounding context. However, fraudsters often compress deadlines so you skip verification.',
+      ta: 'அவசர வார்த்தை மட்டுமே மோசடியை உறுதிப்படுத்தாது—முழு சூழ்நிலையையும் பாருங்கள். இருப்பினும் சிந்திப்பதைத் தடுக்க மோசடியாளர்கள் அவசரத்தை உருவாக்குவார்கள்.',
+      hi: 'केवल जल्दबाजी वाला शब्द किसी संदेश को धोखाधड़ी साबित नहीं करता—आसपास का संदर्भ देखें। हालांकि ठग अक्सर जांच रोकने के लिए समय का दबाव बनाते हैं।',
+    },
+  },
+];
+
+const PROTECTIVE_PREFIX_RE =
+  /\b(never|do\s+not|don't|dont|avoid|should\s+not|must\s+not|will\s+never|won't|does\s+not|doesn't|refuse\s+to)\b[^.!?\n]{0,28}$/i;
+const PROTECTIVE_SUFFIX_TA_RE =
+  /^.{0,24}(யாரிடமும்\s*பகிர\s*வேண்டாம்|பகிராதீர்கள்|தெரிவிக்காதீர்கள்|உள்ளிட\s*வேண்டாம்|செலுத்த\s*வேண்டாம்)/i;
+const PROTECTIVE_SUFFIX_HI_RE =
+  /^.{0,24}(किसी\s*से\s*साझा\s*न\s*करें|शेयर\s*न\s*करें|मत\s*बताएं|दर्ज\s*न\s*करें|न\s*दें)/i;
+
+function isProtectiveContext(fullText: string, start: number, end: number): boolean {
+  const prefix = fullText.slice(Math.max(0, start - 45), start);
+  const suffix = fullText.slice(end, Math.min(fullText.length, end + 32));
+  return (
+    PROTECTIVE_PREFIX_RE.test(prefix) ||
+    PROTECTIVE_SUFFIX_TA_RE.test(suffix) ||
+    PROTECTIVE_SUFFIX_HI_RE.test(suffix)
+  );
+}
+
+export function extractSuspiciousPhrases(
+  rawText: string,
+  explanationLanguage: LangCode = 'en'
+): HighlightedPhrase[] {
+  if (!rawText) return [];
+
+  interface Candidate extends HighlightedPhrase {
+    priority: number;
+    length: number;
+  }
+
+  const candidates: Candidate[] = [];
+  for (const def of PHRASE_PATTERNS) {
+    for (const pattern of def.patterns) {
+      const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+      const re = new RegExp(pattern.source, flags);
+      let match: RegExpExecArray | null;
+      while ((match = re.exec(rawText)) !== null) {
+        if (!match[0] || match[0].trim().length < 2) {
+          re.lastIndex += 1;
+          continue;
+        }
+        const start = match.index;
+        const end = start + match[0].length;
+        if (def.skipIfNegated && isProtectiveContext(rawText, start, end)) {
+          continue;
+        }
+        candidates.push({
+          id: `${def.id}-${start}-${end}`,
+          text: rawText.slice(start, end),
+          start,
+          end,
+          category: def.category,
+          label: def.label[explanationLanguage],
+          explanation: def.explanation[explanationLanguage],
+          priority: def.priority,
+          length: end - start,
+        });
+      }
+    }
+  }
+
+  // Prefer higher-priority and longer specific spans, keeping non-overlapping matches only.
+  candidates.sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    if (b.length !== a.length) return b.length - a.length;
+    return a.start - b.start;
+  });
+
+  const accepted: Candidate[] = [];
+  for (const c of candidates) {
+    const overlaps = accepted.some((kept) => c.start < kept.end && c.end > kept.start);
+    if (!overlaps) {
+      accepted.push(c);
+    }
+  }
+
+  // Return strictly ordered by appearance in the original message.
+  accepted.sort((a, b) => a.start - b.start);
+
+  const singleSoftOnly =
+    accepted.length === 1 && accepted[0].category === 'urgency';
+
+  return accepted.map(({ priority: _p, length: _l, ...rest }) => ({
+    ...rest,
+    ...(singleSoftOnly
+      ? {
+          context_note:
+            explanationLanguage === 'ta'
+              ? 'இந்த ஒரு சொற்றொடர் மட்டுமே செய்தியை மோசடியாக உறுதிப்படுத்தாது; சுற்றியுள்ள சூழலைச் சரிபார்க்கவும்.'
+              : explanationLanguage === 'hi'
+                ? 'केवल यह एक वाक्यांश पूरे संदेश को धोखाधड़ी साबित नहीं करता; आसपास के संदर्भ की जांच करें।'
+                : 'This single phrase alone does not make the message fraudulent—review the surrounding context.',
+        }
+      : {}),
+  }));
+}
+
 export function analyzeTextRules(
   rawText: string,
   inputLanguage?: LangCode,
   explanationLanguage: LangCode = 'en',
   sourceMode: 'message' | 'screenshot' = 'message'
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 ): StructuredAnalysisResult {
   const text = rawText.trim();
   const detectedLang = inputLanguage || detectLanguage(text);
@@ -717,13 +1158,6 @@ export function analyzeTextRules(
 
   // Context combination bonuses (do not rely solely on isolated keywords)
   const groups = new Set(indicators.map((i) => i.group));
-<<<<<<< HEAD
-  if (groups.has('credential') && groups.has('urgency')) rawScore += 14;
-  if (groups.has('link') && (groups.has('pretext') || groups.has('urgency'))) rawScore += 12;
-  if (groups.has('payment') && groups.has('pretext')) rawScore += 12;
-  if (groups.has('authority') && (groups.has('credential') || groups.has('payment') || groups.has('link'))) {
-    rawScore += 10;
-=======
   const adjustments: RiskScoreAdjustment[] = [];
   if (groups.has('credential') && groups.has('urgency')) {
     rawScore += 14;
@@ -779,16 +1213,12 @@ export function analyzeTextRules(
             : 'Combination bonus: authority claim + high-risk ask',
       points: 10,
     });
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   }
 
   // Benign protective phrasing reduces false positives when no hard attack indicators exist
   const hasHardAttackSignal =
     groups.has('credential') || groups.has('payment') || groups.has('link');
   if (benignHits > 0 && !hasHardAttackSignal) {
-<<<<<<< HEAD
-    rawScore = Math.max(4, rawScore - benignHits * 14);
-=======
     const before = rawScore;
     rawScore = Math.max(4, rawScore - benignHits * 14);
     const delta = Math.round(rawScore - before);
@@ -804,14 +1234,10 @@ export function analyzeTextRules(
         points: delta,
       });
     }
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   }
 
   // Single isolated soft indicator without payment/link/credential stays cautious, not hysterical
   if (indicators.length === 1 && !hasHardAttackSignal && rawScore < 35) {
-<<<<<<< HEAD
-    rawScore = Math.min(rawScore, 28);
-=======
     const before = rawScore;
     rawScore = Math.min(rawScore, 28);
     const delta = Math.round(rawScore - before);
@@ -827,17 +1253,10 @@ export function analyzeTextRules(
         points: delta,
       });
     }
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   }
 
   // If text has zero matches, assign a modest baseline uncertainty score rather than claiming 0% guaranteed safe
   if (indicators.length === 0) {
-<<<<<<< HEAD
-    rawScore = benignHits > 0 ? 8 : 14;
-  }
-
-  const risk_score = Math.max(0, Math.min(99, Math.round(rawScore)));
-=======
     const baseline = benignHits > 0 ? 8 : 14;
     rawScore = baseline;
     adjustments.length = 0;
@@ -868,7 +1287,6 @@ export function analyzeTextRules(
     });
   }
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const risk_level: RiskLevel =
     risk_score >= 68 ? 'HIGH' : risk_score >= 34 ? 'MEDIUM' : 'LOW';
 
@@ -890,8 +1308,6 @@ export function analyzeTextRules(
   });
 
   const detectedEmotions = emotional_tactics.filter((t) => t.detected);
-<<<<<<< HEAD
-=======
 
   // Build deterministic 6-factor breakdown that reconciles mathematically with risk_score.
   const buckets = new Map<RiskFactorKey, AnalysisIndicator[]>();
@@ -1056,7 +1472,6 @@ export function analyzeTextRules(
     uncertain_items: buildUncertaintyList(explanationLanguage, sourceMode),
   };
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const confidence: 'Low' | 'Medium' | 'High' =
     indicators.length >= 3 || (benignHits >= 2 && !hasHardAttackSignal)
       ? 'High'
@@ -1100,6 +1515,8 @@ export function analyzeTextRules(
               : 'No high-risk keywords found; still verify the sender independently.',
         ];
 
+  const highlighted_phrases = extractSuspiciousPhrases(rawText, explanationLanguage);
+
   return {
     risk_score,
     risk_level,
@@ -1114,10 +1531,9 @@ export function analyzeTextRules(
     warning_signs,
     recommendation: RECOMMENDATIONS[risk_level][explanationLanguage],
     uncertainty_note: UNCERTAINTY_NOTES[explanationLanguage],
-<<<<<<< HEAD
-=======
     risk_breakdown,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    analyzed_text: rawText,
+    highlighted_phrases,
     input_language: detectedLang,
     explanation_language: explanationLanguage,
   };
@@ -1326,12 +1742,6 @@ export function analyzePaymentContext(
     );
   }
 
-<<<<<<< HEAD
-  if (ctx.notes && ctx.notes.trim().length > 5) {
-    const textResult = analyzeTextRules(ctx.notes, undefined, explanationLanguage);
-    if (textResult.risk_score >= 45) {
-      score = Math.max(score, Math.round(score * 0.65 + textResult.risk_score * 0.55));
-=======
   const ctxAdjustments: RiskScoreAdjustment[] = [];
   if (ctx.notes && ctx.notes.trim().length > 5) {
     const textResult = analyzeTextRules(ctx.notes, undefined, explanationLanguage);
@@ -1350,7 +1760,6 @@ export function analyzePaymentContext(
           points: Math.round(score - before),
         });
       }
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
       for (const extra of textResult.indicator_details.slice(0, 3)) {
         if (!indicators.some((i) => i.id === extra.id)) {
           indicators.push(extra);
@@ -1359,13 +1768,6 @@ export function analyzePaymentContext(
     }
   }
 
-<<<<<<< HEAD
-  if (ctx.isKnown && ctx.source === 'in_person' && !ctx.isPressured && !ctx.asksForPinOrQrToReceive && !ctx.asksToInstallApp) {
-    score = Math.min(score, 18);
-  }
-
-  const risk_score = Math.max(4, Math.min(99, Math.round(score || 10)));
-=======
   if (
     ctx.isKnown &&
     ctx.source === 'in_person' &&
@@ -1418,7 +1820,6 @@ export function analyzePaymentContext(
     });
   }
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const risk_level: RiskLevel =
     risk_score >= 68 ? 'HIGH' : risk_score >= 34 ? 'MEDIUM' : 'LOW';
 
@@ -1467,8 +1868,6 @@ export function analyzePaymentContext(
     },
   ];
 
-<<<<<<< HEAD
-=======
   // Reconcile the direct contextual indicators (excluding extra note snippets already blended into notes_text_analysis).
   const directCtxIds = new Set([
     'unknown_recipient',
@@ -1596,7 +1995,6 @@ export function analyzePaymentContext(
     uncertain_items: buildUncertaintyList(explanationLanguage, 'payment_context', ctx.isKnown),
   };
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   const summaryMap: Record<RiskLevel, Record<LangCode, string>> = {
     HIGH: {
       en: `This payment situation combines ${indicators.length} critical contextual risk factors. Sending money right now carries significant fraud risk.`,
@@ -1615,6 +2013,11 @@ export function analyzePaymentContext(
     },
   };
 
+  const ctxNotesRaw = ctx.notes || '';
+  const ctxHighlights = ctxNotesRaw.trim().length > 0
+    ? extractSuspiciousPhrases(ctxNotesRaw, explanationLanguage)
+    : [];
+
   return {
     risk_score,
     risk_level,
@@ -1629,10 +2032,9 @@ export function analyzePaymentContext(
     warning_signs: indicators.length > 0 ? indicators.map((i) => i.label) : [UNCERTAINTY_NOTES[explanationLanguage]],
     recommendation: RECOMMENDATIONS[risk_level][explanationLanguage],
     uncertainty_note: UNCERTAINTY_NOTES[explanationLanguage],
-<<<<<<< HEAD
-=======
     risk_breakdown,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    ...(ctxNotesRaw.trim().length > 0 ? { analyzed_text: ctxNotesRaw } : {}),
+    highlighted_phrases: ctxHighlights,
     input_language: ctx.notes ? detectLanguage(ctx.notes) : 'en',
     explanation_language: explanationLanguage,
   };

@@ -1,33 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-obsidian: #101820;
+  --color-obsidian-soft: #17232B;
+  --color-surface: #1C2B32;
+  --color-emerald-primary: #00A878;
+  --color-emerald-bright: #00C897;
+  --color-emerald-highlight: #A7F3D0;
+  --color-ink: #FFFFFF;
+  --color-ink-muted: #B8C7CC;
+  --color-line: #30434A;
+  --color-safe: #16A34A;
+  --color-caution: #F59E0B;
+  --color-danger: #EF4444;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "DM Sans", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: #070b16;
-    color: #f1f5f9;
-    font-family: var(--font-sans);
+    color-scheme: dark;
+    font-family: var(--font-body);
+    color: #FFFFFF;
+    background-color: #101820;
     scroll-behavior: smooth;
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
+  h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  h1, h2 {
     text-wrap: balance;
   }
 
-  button,
-  a,
-  input,
-  textarea,
-  select {
-    outline-color: #8b5cf6;
+  :focus-visible {
+    outline: 2px solid #00C897;
+    outline-offset: 2px;
   }
 }
 
@@ -35,51 +45,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth fade-in strictly using compositor properties */
-@keyframes gotcha-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-gotcha-enter {
-  animation: gotcha-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-gotcha-enter {
-    animation: none;
-  }
-}
-
-/* Subtle dark scrollbar matching canvas */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #070b16;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.38);
-}
-
-/* Print support for exporting clean report */
-@media print {
-  body {
-    background: #ffffff !important;
-    color: #0f172a !important;
-  }
-  .no-print {
-    display: none !important;
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

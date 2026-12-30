@@ -35,8 +35,6 @@ export interface AnalysisIndicator {
   group: string;
 }
 
-<<<<<<< HEAD
-=======
 export type RiskFactorKey =
   | 'urgency_pressure'
   | 'unknown_sender'
@@ -75,7 +73,19 @@ export interface RiskScoreExplanation {
   uncertain_items: string[];
 }
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+export type HighlightCategory = 'high_risk' | 'urgency' | 'sensitive_info';
+
+export interface HighlightedPhrase {
+  id: string;
+  text: string;
+  start: number;
+  end: number;
+  category: HighlightCategory;
+  label: string;
+  explanation: string;
+  context_note?: string;
+}
+
 export interface AnalysisResult {
   risk_score: number;
   risk_level: RiskLevel;
@@ -91,10 +101,9 @@ export interface AnalysisResult {
   warning_signs: string[];
   recommendation: string;
   uncertainty_note?: string;
-<<<<<<< HEAD
-=======
   risk_breakdown?: RiskScoreExplanation;
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+  analyzed_text?: string;
+  highlighted_phrases?: HighlightedPhrase[];
   input_language?: LangCode;
   explanation_language?: LangCode;
 }
@@ -116,10 +125,8 @@ export interface ScanRecord {
   warning_signs: string[];
   recommendation: string;
   context: Record<string, unknown> | null;
-<<<<<<< HEAD
-=======
   risk_breakdown?: RiskScoreExplanation;
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+  highlighted_phrases?: HighlightedPhrase[];
   created_at: string;
 }
 

@@ -95,15 +95,15 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_learning_progress_user ON learning_progress(user_id);
 `);
 
-<<<<<<< HEAD
-=======
-// Non-destructive column migration for Explainable AI Risk Score breakdowns
+// Non-destructive column migration for Explainable AI Risk Score & Phrase Highlighter
 const scanCols = db.prepare('PRAGMA table_info(scan_history)').all() as Array<{ name: string }>;
 if (!scanCols.some((c) => c.name === 'risk_breakdown_json')) {
   db.exec('ALTER TABLE scan_history ADD COLUMN risk_breakdown_json TEXT;');
 }
+if (!scanCols.some((c) => c.name === 'highlighted_phrases_json')) {
+  db.exec('ALTER TABLE scan_history ADD COLUMN highlighted_phrases_json TEXT;');
+}
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 export const DEMO_USER_ID = 'demo-user-sentinel-001';
 
 export function ensureDemoUserSeeded(): void {

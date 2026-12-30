@@ -1,20 +1,8 @@
-<<<<<<< HEAD
-=======
 import { useState } from 'react';
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 import {
   AlertTriangle,
   BookmarkCheck,
   BookmarkPlus,
-<<<<<<< HEAD
-  CheckCircle2,
-  Info,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
-import { useApp } from '../contexts/AppContext';
-import type { AnalysisResult } from '../types';
-=======
   Brain,
   CheckCircle2,
   ChevronDown,
@@ -32,6 +20,7 @@ import type { AnalysisResult } from '../types';
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import type { AnalysisResult, RiskFactorKey } from '../types';
+import { SuspiciousPhraseHighlighter } from './SuspiciousPhraseHighlighter';
 
 const FACTOR_ICONS: Record<RiskFactorKey, typeof Clock> = {
   urgency_pressure: Clock,
@@ -41,7 +30,6 @@ const FACTOR_ICONS: Record<RiskFactorKey, typeof Clock> = {
   fake_claims: Gift,
   emotional_manipulation: Brain,
 };
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 
 export function AnalysisResultCard({
   result,
@@ -59,10 +47,7 @@ export function AnalysisResultCard({
   saveHint?: string;
 }) {
   const { t } = useApp();
-<<<<<<< HEAD
-=======
   const [breakdownOpen, setBreakdownOpen] = useState(true);
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 
   const riskConfig = {
     HIGH: {
@@ -89,14 +74,6 @@ export function AnalysisResultCard({
   }[result.risk_level];
 
   const RiskIcon = riskConfig.Icon;
-<<<<<<< HEAD
-  const radius = 44;
-  const circumference = 2 * Math.PI * radius;
-  const offset =
-    circumference - (Math.max(0, Math.min(100, result.risk_score)) / 100) * circumference;
-
-  const detectedEmotions = result.emotional_tactics.filter((e) => e.detected);
-=======
   const clampedScore = Math.max(0, Math.min(100, result.risk_score));
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
@@ -107,7 +84,6 @@ export function AnalysisResultCard({
   const factorSubtotal = breakdown
     ? breakdown.factors.reduce((sum, f) => sum + f.contribution_points, 0)
     : 0;
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
 
   return (
     <div className="bg-[#1C2B32] border border-[#30434A] rounded-xl overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.3)]">
@@ -140,11 +116,7 @@ export function AnalysisResultCard({
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-mono text-2xl font-semibold text-white tabular-nums leading-none">
-<<<<<<< HEAD
-                  {result.risk_score}
-=======
                   {clampedScore}
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
                 </span>
                 <span className="text-xs text-[#B8C7CC] mt-0.5 tabular-nums">/ 100</span>
               </div>
@@ -209,8 +181,15 @@ export function AnalysisResultCard({
           <p className="text-sm text-[#B8C7CC] leading-relaxed">{result.summary}</p>
         </div>
 
-<<<<<<< HEAD
-=======
+        {/* Suspicious Phrase Highlighter */}
+        {typeof result.analyzed_text === 'string' && result.analyzed_text.length > 0 && (
+          <SuspiciousPhraseHighlighter
+            key={`${result.explanation_language || 'en'}:${result.analyzed_text}`}
+            originalText={result.analyzed_text}
+            phrases={result.highlighted_phrases || []}
+          />
+        )}
+
         {/* Explainable AI Risk Score Section */}
         {breakdown && (
           <section
@@ -477,7 +456,6 @@ export function AnalysisResultCard({
           </section>
         )}
 
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
         <hr className="border-[#30434A]/70" />
 
         {/* Two column breakdown */}
