@@ -19,6 +19,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { BeforeYouPayChecklist } from '../components/BeforeYouPayChecklist';
 import { useApp } from '../contexts/AppContext';
 import { api } from '../services/api';
 import type { DashboardStats } from '../types';
@@ -362,6 +363,9 @@ export function DashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Before You Pay – Safety Checklist */}
+      <BeforeYouPayChecklist />
     </div>
   );
 }

@@ -85,10 +85,9 @@ export function HistoryPage() {
     emotional_tactics: rec.emotional_tactics || [],
     warning_signs: rec.warning_signs,
     recommendation: rec.recommendation,
-<<<<<<< HEAD
-=======
     risk_breakdown: rec.risk_breakdown,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    analyzed_text: rec.scan_type === 'payment_context' ? undefined : rec.input_text,
+    highlighted_phrases: rec.highlighted_phrases,
   });
 
   return (

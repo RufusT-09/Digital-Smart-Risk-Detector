@@ -7,6 +7,7 @@ import { z } from 'zod';
 import {
   analyzePaymentContext,
   analyzeTextRules,
+  extractSuspiciousPhrases,
   type LangCode,
   type StructuredAnalysisResult,
 } from './server/analyzer.ts';
@@ -141,10 +142,9 @@ const saveHistorySchema = z.object({
     recommendation: z.string(),
     input_language: langSchema.optional(),
     explanation_language: langSchema.optional(),
-<<<<<<< HEAD
-=======
     risk_breakdown: z.unknown().optional(),
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    analyzed_text: z.string().max(5000).optional(),
+    highlighted_phrases: z.array(z.unknown()).optional(),
   }),
   contextJson: z.string().max(4000).nullable().optional(),
 });
@@ -187,13 +187,8 @@ function saveScanRecord(
       id, user_id, scan_type, title, input_text, input_language, explanation_language,
       risk_score, risk_level, confidence, engine_mode, summary,
       detected_indicators_json, emotional_tactics_json, warning_signs_json,
-<<<<<<< HEAD
-      recommendation, context_json, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-=======
-      recommendation, context_json, risk_breakdown_json, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+      recommendation, context_json, risk_breakdown_json, highlighted_phrases_json, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     userId,
@@ -212,10 +207,8 @@ function saveScanRecord(
     JSON.stringify(result.warning_signs),
     result.recommendation,
     contextJson,
-<<<<<<< HEAD
-=======
     result.risk_breakdown ? JSON.stringify(result.risk_breakdown) : null,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    result.highlighted_phrases ? JSON.stringify(result.highlighted_phrases) : null,
     now
   );
   return id;
@@ -229,15 +222,6 @@ function mapScanRow(row: Record<string, unknown>) {
       return fallback;
     }
   };
-<<<<<<< HEAD
-  return {
-    id: row.id as string,
-    scan_type: row.scan_type as string,
-    title: row.title as string,
-    input_text: row.input_text as string,
-    input_language: row.input_language as LangCode,
-    explanation_language: row.explanation_language as LangCode,
-=======
   const scanType = row.scan_type as string;
   const inputText = row.input_text as string;
   const inputLanguage = (row.input_language === 'ta' || row.input_language === 'hi' ? row.input_language : 'en') as LangCode;
@@ -262,6 +246,14 @@ function mapScanRow(row: Record<string, unknown>) {
     }
   }
 
+  let highlightedPhrases = safeParse(row.highlighted_phrases_json, null);
+  if (!Array.isArray(highlightedPhrases)) {
+    highlightedPhrases =
+      scanType === 'payment_context'
+        ? []
+        : extractSuspiciousPhrases(inputText, explanationLanguage);
+  }
+
   return {
     id: row.id as string,
     scan_type: scanType,
@@ -269,7 +261,6 @@ function mapScanRow(row: Record<string, unknown>) {
     input_text: inputText,
     input_language: inputLanguage,
     explanation_language: explanationLanguage,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
     risk_score: Number(row.risk_score),
     risk_level: row.risk_level as 'LOW' | 'MEDIUM' | 'HIGH',
     confidence: row.confidence as string,
@@ -279,12 +270,9 @@ function mapScanRow(row: Record<string, unknown>) {
     emotional_tactics: safeParse(row.emotional_tactics_json, []) as Array<Record<string, unknown>>,
     warning_signs: safeParse(row.warning_signs_json, []) as string[],
     recommendation: row.recommendation as string,
-<<<<<<< HEAD
-    context: safeParse(row.context_json, null),
-=======
     context,
     risk_breakdown: riskBreakdown,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+    highlighted_phrases: highlightedPhrases,
     created_at: row.created_at as string,
   };
 }
@@ -440,12 +428,8 @@ app.post('/api/analyze/message', optionalAuth, async (req: AuthedRequest, res: R
   const baseResult = analyzeTextRules(
     parsed.data.text,
     parsed.data.inputLanguage,
-<<<<<<< HEAD
-    parsed.data.explanationLanguage
-=======
     parsed.data.explanationLanguage,
     parsed.data.scanType === 'screenshot' ? 'screenshot' : 'message'
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
   );
 
   const enriched = await enrichAnalysisWithGemini(parsed.data.text, baseResult, 'message');
@@ -619,10 +603,11 @@ app.post('/api/history', requireAuth, (req: AuthedRequest, res: Response) => {
       warning_signs: r.warning_signs,
       recommendation: r.recommendation,
       uncertainty_note: '',
-<<<<<<< HEAD
-=======
       risk_breakdown: (r.risk_breakdown as StructuredAnalysisResult['risk_breakdown']) ?? undefined!,
->>>>>>> 0778c16 (Adding feature : Explainable Risk Score)
+      analyzed_text: r.analyzed_text,
+      highlighted_phrases: Array.isArray(r.highlighted_phrases)
+        ? (r.highlighted_phrases as StructuredAnalysisResult['highlighted_phrases'])
+        : extractSuspiciousPhrases(parsed.data.inputText, r.explanation_language || 'en'),
       input_language: r.input_language || 'en',
       explanation_language: r.explanation_language || 'en',
     },
