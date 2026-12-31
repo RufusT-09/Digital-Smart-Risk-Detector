@@ -172,7 +172,7 @@ export function SuspiciousPhraseHighlighter({
       <div className="p-4 sm:p-5 space-y-4">
         {/* Verbatim Original Message with Clickable Highlights */}
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8FA2A9]">
+          <p className="text-xs font-medium text-[#8FA2A9]">
             {t.result.originalMessageLabel}
           </p>
           <div className="rounded-lg bg-[#17232B] border border-[#30434A] p-4 text-sm text-white/95 leading-7 whitespace-pre-wrap break-words font-sans">
@@ -255,7 +255,7 @@ export function SuspiciousPhraseHighlighter({
         {/* Separate List of Detected Phrases & Explanations */}
         {safeSpans.length > 0 && (
           <div className="space-y-2.5 pt-1">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#B8C7CC]">
+            <h4 className="text-xs font-semibold text-[#B8C7CC]">
               {t.result.detectedPhrasesListTitle}
             </h4>
             <ul className="space-y-2">
@@ -267,23 +267,22 @@ export function SuspiciousPhraseHighlighter({
                     <button
                       type="button"
                       onClick={() => setSelectedId(p.id)}
-                      className={`w-full text-left rounded-lg border border-l-4 p-3 transition-colors cursor-pointer ${
-                        st.borderLeft
-                      } ${
+                      className={`w-full text-left rounded-xl border p-3.5 transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#1C2B32] border-[#00A878]/60'
-                          : 'bg-[#17232B] border-[#30434A] hover:bg-[#1C2B32]/80'
+                          ? 'bg-[#1C2B32] border-[#00C897]/70'
+                          : 'bg-[#17232B] border-[#30434A] hover:border-[#00A878]/50 hover:bg-[#1C2B32]/80'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                        <span className="font-mono text-xs font-semibold text-white break-words">
-                          “{p.text}”
+                        <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-white break-words">
+                          <span className={`w-2 h-2 rounded-sm shrink-0 ${st.dot}`} aria-hidden="true" />
+                          <span>“{p.text}”</span>
                         </span>
                         <span className={`text-[11px] font-semibold shrink-0 ${st.badgeText}`}>
                           {categoryLabels[p.category]}
                         </span>
                       </div>
-                      <p className="text-xs text-[#B8C7CC] leading-relaxed">{p.explanation}</p>
+                      <p className="text-xs text-[#B8C7CC] leading-relaxed pl-4">{p.explanation}</p>
                     </button>
                   </li>
                 );

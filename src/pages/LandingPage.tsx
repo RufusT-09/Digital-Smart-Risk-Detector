@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { LanguageSelector } from '../components/LanguageSelector';
+import { LandingLiveDemo } from '../components/LandingLiveDemo';
 import { SentinelLogo } from '../components/Logo';
 import { useApp } from '../contexts/AppContext';
 
@@ -40,13 +41,16 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-[#101820] text-white">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-[#101820]/95 backdrop-blur border-b border-[#30434A]">
+      <header className="sticky top-0 z-40 bg-[#101820]/90 backdrop-blur-md border-b border-[#30434A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
           <Link to="/" className="shrink-0">
             <SentinelLogo dark size={30} />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#B8C7CC]">
+            <a href="#live-demo" className="hover:text-[#A7F3D0] transition-colors whitespace-nowrap shrink-0">
+              {t.nav.analyzer}
+            </a>
             <a href="#features" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
               {t.nav.features}
             </a>
@@ -71,7 +75,7 @@ export function LandingPage() {
             </Link>
             <Link
               to="/analyzer"
-              className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors shadow-[0_0_20px_rgba(0,168,120,0.22)] whitespace-nowrap shrink-0"
             >
               {t.nav.analyzer}
             </Link>
@@ -81,15 +85,23 @@ export function LandingPage() {
 
       {/* Hero Section */}
       <section className="bg-[#101820] border-b border-[#30434A] relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-sentinel-grid opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-emerald-ambient"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 lg:pt-24 pb-12 sm:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-center">
+            <div className="lg:col-span-6 flex flex-col justify-center animate-fade-up">
               <p className="text-xs font-semibold text-[#A7F3D0] tracking-wide mb-4">
                 English · தமிழ் · हिन्दी
               </p>
               <h1
-                className="font-display font-bold tracking-tight text-white leading-[1.08]"
-                style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.6rem)' }}
+                className="font-display font-bold tracking-tight text-white leading-[1.06]"
+                style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.75rem)' }}
               >
                 {t.landing.heroTitle}
               </h1>
@@ -100,14 +112,14 @@ export function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   to="/analyzer"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors shadow-[0_0_24px_rgba(0,168,120,0.28)] whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-all duration-200 shadow-[0_0_28px_rgba(0,168,120,0.3)] hover:-translate-y-0.5 whitespace-nowrap"
                 >
                   <span>{t.landing.ctaScan}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href="#how-it-works"
-                  className="inline-flex items-center px-5 py-3 text-sm font-semibold rounded-lg border border-[#30434A] bg-[#17232B] text-white hover:bg-[#1C2B32] transition-colors whitespace-nowrap"
+                  href="#live-demo"
+                  className="inline-flex items-center px-5 py-3 text-sm font-semibold rounded-lg border border-[#30434A] bg-[#17232B] text-white hover:bg-[#1C2B32] hover:border-[#00A878]/60 transition-colors whitespace-nowrap"
                 >
                   {t.landing.ctaExplore}
                 </a>
@@ -123,12 +135,12 @@ export function LandingPage() {
             </div>
 
             <div className="lg:col-span-6 flex items-stretch relative">
-              {/* Subtle ambient emerald lighting around the shield card */}
+              {/* Refined ambient emerald lighting around the shield card */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(0,168,120,0.22),transparent_68%)] blur-xl"
+                className="pointer-events-none absolute -inset-4 rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(0,168,120,0.28),transparent_68%)] blur-2xl"
               />
-              <div className="relative w-full rounded-xl overflow-hidden border border-[#00A878]/35 bg-[#17232B] shadow-[0_0_48px_rgba(0,168,120,0.16)] min-h-[280px] sm:min-h-[340px]">
+              <div className="relative w-full rounded-2xl overflow-hidden border border-[#00A878]/40 bg-[#17232B] shadow-[0_20px_56px_rgba(0,0,0,0.45),0_0_48px_rgba(0,168,120,0.18)] min-h-[290px] sm:min-h-[360px]">
                 {!heroImgError ? (
                   <img
                     src={HERO_IMG}
@@ -145,11 +157,37 @@ export function LandingPage() {
                     </p>
                   </div>
                 )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101820]/65 via-transparent to-transparent"
+                />
               </div>
             </div>
           </div>
+
+          {/* Grounded Product Highlights Strip (real capabilities only) */}
+          <div className="mt-12 sm:mt-16 pt-8 border-t border-[#30434A]/80 grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { value: '06', label: 'Explainable Risk Factors' },
+              { value: '21', label: 'Multilingual Demo Prompts' },
+              { value: '03', label: 'Supported Scripts (EN · TA · HI)' },
+              { value: '07', label: 'Pre-Payment Safety Checks' },
+            ].map((item) => (
+              <div key={item.label} className="space-y-1">
+                <p className="font-mono text-2xl sm:text-3xl font-bold text-[#00C897] tabular-nums">
+                  {item.value}
+                </p>
+                <p className="text-xs sm:text-sm text-[#B8C7CC] leading-snug">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
+
+      {/* Live Interactive Demo Section */}
+      <LandingLiveDemo />
 
       {/* Capabilities Band */}
       <section id="features" className="bg-[#17232B] border-b border-[#30434A]">
@@ -170,11 +208,16 @@ export function LandingPage() {
               return (
                 <div
                   key={feat.title}
-                  className={`${spanClass} bg-[#1C2B32] border border-[#30434A] rounded-xl p-6 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.22)] hover:border-[#00A878]/50 transition-colors`}
+                  className={`${spanClass} group bg-[#1C2B32] border border-[#30434A] rounded-2xl p-6 flex flex-col justify-between shadow-[0_8px_24px_rgba(0,0,0,0.22)] hover:border-[#00C897]/60 hover:-translate-y-0.5 transition-all duration-200`}
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-lg bg-[#00A878]/15 border border-[#00A878]/35 flex items-center justify-center text-[#00C897] mb-4">
-                      <Icon className="w-5 h-5" />
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-[#00A878]/15 border border-[#00A878]/35 flex items-center justify-center text-[#00C897] group-hover:bg-[#00A878]/25 transition-colors">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="font-mono text-xs text-[#8FA2A9] tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}.
+                      </span>
                     </div>
                     <h3 className="font-display text-lg font-semibold text-white">
                       {feat.title}
@@ -215,7 +258,7 @@ export function LandingPage() {
             </div>
 
             <div className="lg:col-span-6 flex items-stretch">
-              <div className="w-full rounded-xl overflow-hidden border border-[#30434A] bg-[#1C2B32] shadow-[0_12px_32px_rgba(0,0,0,0.3)] min-h-[280px]">
+              <div className="w-full rounded-2xl overflow-hidden border border-[#30434A] bg-[#1C2B32] shadow-[0_16px_40px_rgba(0,0,0,0.38)] min-h-[280px]">
                 {!deviceImgError ? (
                   <img
                     src={DEVICE_IMG}
@@ -253,7 +296,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-[#1C2B32] border border-[#30434A] rounded-xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.22)]">
+            <div className="lg:col-span-5 bg-[#1C2B32] border border-[#00A878]/35 rounded-2xl p-6 shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#00C897] shrink-0 mt-0.5" />
                 <div>
@@ -272,7 +315,7 @@ export function LandingPage() {
                     </Link>
                     <Link
                       to="/explainer"
-                      className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg border border-[#30434A] bg-[#17232B] text-white hover:bg-[#101820] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg border border-[#30434A] bg-[#17232B] text-white hover:border-[#00C897]/60 hover:bg-[#101820] transition-colors whitespace-nowrap"
                     >
                       {t.nav.explainer}
                     </Link>

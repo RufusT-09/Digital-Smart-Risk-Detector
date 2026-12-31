@@ -68,9 +68,13 @@ export function DashboardPage() {
     : [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+    <div className="space-y-6 animate-fade-up">
+      <div className="relative overflow-hidden rounded-2xl bg-[#17232B] border border-[#30434A] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_10px_30px_rgba(0,0,0,0.26)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-[#00A878]/12 blur-3xl"
+        />
+        <div className="relative">
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
             {t.dashboard.title}
           </h1>
@@ -78,7 +82,7 @@ export function DashboardPage() {
         </div>
 
         {!user && (
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="relative flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleLoadDemo}
@@ -97,13 +101,13 @@ export function DashboardPage() {
       </div>
 
       {stats?.isDemo && (
-        <div className="px-4 py-2.5 text-xs font-medium text-[#A7F3D0] bg-[#00A878]/12 border border-[#00A878]/35 rounded-lg">
+        <div className="px-4 py-2.5 text-xs font-medium text-[#A7F3D0] bg-[#00A878]/12 border border-[#00A878]/35 rounded-xl">
           {t.dashboard.demoNotice}
         </div>
       )}
 
       {error && (
-        <div className="px-4 py-3 text-sm text-[#FCA5A5] bg-[#EF4444]/15 border border-[#EF4444]/40 rounded-lg">
+        <div className="px-4 py-3 text-sm text-[#FCA5A5] bg-[#EF4444]/15 border border-[#EF4444]/40 rounded-xl">
           {error}
         </div>
       )}
@@ -111,14 +115,14 @@ export function DashboardPage() {
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: t.dashboard.totalAnalyzed, value: stats?.totals.total ?? 0, tone: 'text-white' },
-          { label: t.dashboard.highRisk, value: stats?.totals.high ?? 0, tone: 'text-[#F87171]' },
-          { label: t.dashboard.mediumRisk, value: stats?.totals.medium ?? 0, tone: 'text-[#FBBF24]' },
-          { label: t.dashboard.lowRisk, value: stats?.totals.low ?? 0, tone: 'text-[#4ADE80]' },
+          { label: t.dashboard.totalAnalyzed, value: stats?.totals.total ?? 0, tone: 'text-white', accent: 'border-t-[#00C897]/60' },
+          { label: t.dashboard.highRisk, value: stats?.totals.high ?? 0, tone: 'text-[#F87171]', accent: 'border-t-[#EF4444]/70' },
+          { label: t.dashboard.mediumRisk, value: stats?.totals.medium ?? 0, tone: 'text-[#FBBF24]', accent: 'border-t-[#F59E0B]/70' },
+          { label: t.dashboard.lowRisk, value: stats?.totals.low ?? 0, tone: 'text-[#4ADE80]', accent: 'border-t-[#16A34A]/70' },
         ].map((item) => (
           <div
             key={item.label}
-            className="bg-[#1C2B32] border border-[#30434A] rounded-xl p-5 shadow-[0_6px_20px_rgba(0,0,0,0.22)]"
+            className={`bg-[#1C2B32] border border-[#30434A] border-t-2 ${item.accent} rounded-2xl p-5 shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:-translate-y-0.5`}
           >
             <p className="text-xs font-medium text-[#B8C7CC]">{item.label}</p>
             {loading ? (
@@ -133,7 +137,7 @@ export function DashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-[#1C2B32] border border-[#30434A] rounded-xl p-5 shadow-[0_6px_20px_rgba(0,0,0,0.22)]">
+      <div className="bg-[#1C2B32] border border-[#30434A] rounded-2xl p-5 shadow-[0_8px_24px_rgba(0,0,0,0.22)]">
         <h2 className="text-sm font-semibold text-white mb-3.5">{t.dashboard.quickActions}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
@@ -141,25 +145,25 @@ export function DashboardPage() {
               to: '/analyzer',
               label: t.dashboard.actionMessage,
               icon: MessageSquareWarning,
-              accent: 'bg-[#00A878] text-[#101820] hover:bg-[#00C897]',
+              accent: 'bg-[#00A878] text-[#101820] hover:bg-[#00C897] shadow-[0_0_20px_rgba(0,168,120,0.22)]',
             },
             {
               to: '/scanner',
               label: t.dashboard.actionScreenshot,
               icon: Image,
-              accent: 'bg-[#17232B] text-white border border-[#30434A] hover:border-[#00A878]',
+              accent: 'bg-[#17232B] text-white border border-[#30434A] hover:border-[#00C897]',
             },
             {
               to: '/context',
               label: t.dashboard.actionContext,
               icon: ShieldCheck,
-              accent: 'bg-[#17232B] text-white border border-[#30434A] hover:border-[#00A878]',
+              accent: 'bg-[#17232B] text-white border border-[#30434A] hover:border-[#00C897]',
             },
             {
               to: '/learning',
               label: t.dashboard.actionLearn,
               icon: GraduationCap,
-              accent: 'bg-[#17232B] text-white border border-[#30434A] hover:border-[#00A878]',
+              accent: 'bg-[#17232B] text-white border border-[#30434A] hover:border-[#00C897]',
             },
           ].map((action) => {
             const Icon = action.icon;
@@ -167,7 +171,7 @@ export function DashboardPage() {
               <Link
                 key={action.to}
                 to={action.to}
-                className={`flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${action.accent}`}
+                className={`flex items-center justify-between gap-2 px-4 py-3.5 text-sm font-semibold rounded-xl transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap ${action.accent}`}
               >
                 <span className="flex items-center gap-2.5 truncate">
                   <Icon className="w-4 h-4 shrink-0" />

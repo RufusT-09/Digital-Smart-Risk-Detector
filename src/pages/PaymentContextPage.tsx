@@ -5,6 +5,74 @@ import { useApp } from '../contexts/AppContext';
 import { api } from '../services/api';
 import type { AnalysisResult, PaymentContextPayload } from '../types';
 
+interface ContextPreset {
+  id: string;
+  label: string;
+  caption: string;
+  amount: string;
+  recipientType: PaymentContextPayload['recipientType'];
+  purpose: PaymentContextPayload['purpose'];
+  source: PaymentContextPayload['source'];
+  isKnown: boolean;
+  isUrgent: boolean;
+  isPressured: boolean;
+  involvesSensitiveHook: boolean;
+  asksForPinOrQrToReceive: boolean;
+  asksToInstallApp: boolean;
+  notes: string;
+}
+
+const CONTEXT_PRESETS: ContextPreset[] = [
+  {
+    id: 'qr-refund',
+    label: 'QR Refund Claim',
+    caption: 'Rs. 4,200 · WhatsApp stranger',
+    amount: '4200',
+    recipientType: 'individual',
+    purpose: 'refund_claim',
+    source: 'whatsapp',
+    isKnown: false,
+    isUrgent: true,
+    isPressured: true,
+    involvesSensitiveHook: true,
+    asksForPinOrQrToReceive: true,
+    asksToInstallApp: false,
+    notes: 'Caller says scan this QR code and enter UPI PIN to receive an advance refund.',
+  },
+  {
+    id: 'digital-arrest',
+    label: 'Fake Police Deposit',
+    caption: 'Rs. 15,000 · Phone call pressure',
+    amount: '15000',
+    recipientType: 'government',
+    purpose: 'verification_fee',
+    source: 'phone_call',
+    isKnown: false,
+    isUrgent: true,
+    isPressured: true,
+    involvesSensitiveHook: true,
+    asksForPinOrQrToReceive: false,
+    asksToInstallApp: true,
+    notes: 'Threatens arrest warrant unless a refundable verification deposit is transferred immediately.',
+  },
+  {
+    id: 'known-merchant',
+    label: 'Known Grocery Store',
+    caption: 'Rs. 540 · In-person shop',
+    amount: '540',
+    recipientType: 'merchant',
+    purpose: 'purchase',
+    source: 'in_person',
+    isKnown: true,
+    isUrgent: false,
+    isPressured: false,
+    involvesSensitiveHook: false,
+    asksForPinOrQrToReceive: false,
+    asksToInstallApp: false,
+    notes: 'Paying regular neighborhood shop counter after checking the bill.',
+  },
+];
+
 export function PaymentContextPage() {
   const { t, lang, user, showToast } = useApp();
 
@@ -122,8 +190,25 @@ export function PaymentContextPage() {
     </div>
   );
 
+  const applyPreset = (p: ContextPreset) => {
+    setAmount(p.amount);
+    setRecipientType(p.recipientType);
+    setPurpose(p.purpose);
+    setSource(p.source);
+    setIsKnown(p.isKnown);
+    setIsUrgent(p.isUrgent);
+    setIsPressured(p.isPressured);
+    setInvolvesSensitiveHook(p.involvesSensitiveHook);
+    setAsksForPinOrQrToReceive(p.asksForPinOrQrToReceive);
+    setAsksToInstallApp(p.asksToInstallApp);
+    setNotes(p.notes);
+    setResult(null);
+    setSaved(false);
+    setError('');
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
           {t.context.title}
@@ -131,9 +216,24 @@ export function PaymentContextPage() {
         <p className="mt-1 text-sm text-[#B8C7CC]">{t.context.subtitle}</p>
       </div>
 
+      {/* One-Click Demo Scenario Presets */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {CONTEXT_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            onClick={() => applyPreset(preset)}
+            className="text-left rounded-xl bg-[#1C2B32] border border-[#30434A] hover:border-[#00C897] hover:bg-[#17232B] px-4 py-3 transition-all duration-150 cursor-pointer"
+          >
+            <p className="text-xs font-semibold text-white">{preset.label}</p>
+            <p className="text-[11px] text-[#A7F3D0] mt-0.5">{preset.caption}</p>
+          </button>
+        ))}
+      </div>
+
       <form
         onSubmit={handleAssess}
-        className="bg-[#1C2B32] border border-[#30434A] rounded-xl shadow-[0_6px_22px_rgba(0,0,0,0.25)] p-6 space-y-6"
+        className="bg-[#1C2B32] border border-[#30434A] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.28)] p-6 space-y-6"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>

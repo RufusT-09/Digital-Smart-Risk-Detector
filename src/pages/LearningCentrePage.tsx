@@ -134,14 +134,14 @@ export function LearningCentrePage() {
                 }`}
               >
                 <span className="truncate">
-                  <span className={`font-mono text-xs mr-2 ${isActive ? 'text-[#A7F3D0]' : 'text-[#B8C7CC]'}`}>
+                  <span className={`font-mono text-xs mr-2 ${isActive ? 'text-[#101820]/75' : 'text-[#8FA2A9]'}`}>
                     {String(idx + 1).padStart(2, '0')}.
                   </span>
                   {s.title[lang]}
                 </span>
                 {done && (
                   <CheckCircle2
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#A7F3D0]' : 'text-[#4ADE80]'}`}
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#101820]' : 'text-[#4ADE80]'}`}
                   />
                 )}
               </button>

@@ -55,6 +55,7 @@ export function AnalysisResultCard({
       text: 'text-[#F87171]',
       ring: '#EF4444',
       bgSubtle: 'bg-[#EF4444]/12',
+      glow: 'shadow-[0_0_32px_rgba(239,68,68,0.2)]',
       Icon: ShieldAlert,
     },
     MEDIUM: {
@@ -62,6 +63,7 @@ export function AnalysisResultCard({
       text: 'text-[#FBBF24]',
       ring: '#F59E0B',
       bgSubtle: 'bg-[#F59E0B]/12',
+      glow: 'shadow-[0_0_32px_rgba(245,158,11,0.18)]',
       Icon: AlertTriangle,
     },
     LOW: {
@@ -69,6 +71,7 @@ export function AnalysisResultCard({
       text: 'text-[#4ADE80]',
       ring: '#16A34A',
       bgSubtle: 'bg-[#16A34A]/12',
+      glow: 'shadow-[0_0_32px_rgba(22,163,74,0.2)]',
       Icon: ShieldCheck,
     },
   }[result.risk_level];
@@ -86,12 +89,12 @@ export function AnalysisResultCard({
     : 0;
 
   return (
-    <div className="bg-[#1C2B32] border border-[#30434A] rounded-xl overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.3)]">
+    <div className="bg-[#1C2B32] border border-[#30434A] rounded-2xl overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.34)]">
       {/* Header score strip */}
       <div className={`p-6 border-b border-[#30434A] ${riskConfig.bgSubtle}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="relative w-28 h-28 shrink-0">
+            <div className={`relative w-28 h-28 shrink-0 rounded-full ${riskConfig.glow}`}>
               <svg viewBox="0 0 108 108" className="w-full h-full -rotate-90" aria-hidden="true">
                 <circle
                   cx="54"
@@ -260,7 +263,7 @@ export function AnalysisResultCard({
 
                 {/* Factor-by-factor contribution */}
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#B8C7CC] mb-3">
+                  <h4 className="text-xs font-semibold text-[#B8C7CC] mb-3">
                     {t.result.factorBreakdownTitle}
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

@@ -67,9 +67,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
               key={item.to}
               to={item.to}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-150 whitespace-nowrap ${
                 active
-                  ? 'bg-[#00A878] text-[#101820] font-semibold'
+                  ? 'bg-[#00A878] text-[#101820] font-semibold shadow-[0_0_20px_rgba(0,168,120,0.22)]'
                   : 'text-[#B8C7CC] hover:text-white hover:bg-[#1C2B32]'
               }`}
             >
@@ -143,7 +143,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 bg-[#101820]/95 backdrop-blur border-b border-[#30434A] px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 bg-[#101820]/90 backdrop-blur-md border-b border-[#30434A] px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

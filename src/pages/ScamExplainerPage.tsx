@@ -55,7 +55,7 @@ export function ScamExplainerPage() {
   const currentQuiz = QUIZ_QUESTIONS[quizIdx];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-fade-up">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
           {t.explainer.title}
@@ -73,7 +73,7 @@ export function ScamExplainerPage() {
             return (
               <div
                 key={item.id}
-                className="bg-[#1C2B32] border border-[#30434A] rounded-xl shadow-[0_6px_22px_rgba(0,0,0,0.25)] overflow-hidden"
+                className="bg-[#1C2B32] border border-[#30434A] rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.24)] overflow-hidden hover:border-[#00A878]/50 transition-colors"
               >
                 <button
                   type="button"

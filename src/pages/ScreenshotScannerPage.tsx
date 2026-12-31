@@ -151,7 +151,7 @@ export function ScreenshotScannerPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
           {t.scanner.title}
@@ -161,7 +161,7 @@ export function ScreenshotScannerPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Upload / Preview */}
-        <div className="lg:col-span-5 bg-[#1C2B32] border border-[#30434A] rounded-xl shadow-[0_6px_22px_rgba(0,0,0,0.25)] p-6 space-y-4">
+        <div className="lg:col-span-5 bg-[#1C2B32] border border-[#30434A] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.28)] p-6 space-y-4">
           <div
             onDragOver={(e) => {
               e.preventDefault();

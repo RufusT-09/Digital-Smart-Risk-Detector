@@ -4,8 +4,34 @@ import { useApp } from '../contexts/AppContext';
 import { api } from '../services/api';
 import type { EmotionCategory, EmotionalTacticResult } from '../types';
 
-const SAMPLE_TEXT =
-  'Your account will be blocked in five minutes. Pay the verification fee immediately or legal action will be initiated by our bank compliance officer.';
+const EMOTION_SAMPLES = [
+  {
+    id: 'threat',
+    label: 'Account Block Threat',
+    tag: 'Fear · Urgency · Authority',
+    text: 'Your account will be blocked in five minutes. Pay the verification fee immediately or legal action will be initiated by our bank compliance officer.',
+  },
+  {
+    id: 'digital-arrest',
+    label: 'Digital Arrest Call',
+    tag: 'Fear · Authority · Threat',
+    text: 'Cyber Crime cell linked your Aadhaar to an illegal parcel. Stay on this video call and transfer Rs. 15,000 immediately or an arrest warrant will be issued.',
+  },
+  {
+    id: 'reward',
+    label: 'Lottery Cashback Lure',
+    tag: 'Reward · Urgency',
+    text: 'Congratulations! You won a Rs. 25,000 lucky draw cashback prize. Claim within 10 minutes by paying a Rs. 199 processing fee before your voucher expires.',
+  },
+  {
+    id: 'safe',
+    label: 'Legitimate Bank Alert',
+    tag: 'Control sample (low pressure)',
+    text: 'Alert: Rs. 540.00 debited from A/c XX4821 via UPI to FreshBasket Grocery. Never share OTP or PIN with anyone.',
+  },
+];
+
+const SAMPLE_TEXT = EMOTION_SAMPLES[0].text;
 
 const ALL_CATEGORIES: EmotionCategory[] = [
   'Fear',
@@ -19,6 +45,7 @@ const ALL_CATEGORIES: EmotionCategory[] = [
 export function EmotionDetectorPage() {
   const { t, lang } = useApp();
   const [text, setText] = useState(SAMPLE_TEXT);
+  const [selectedSample, setSelectedSample] = useState<string>(EMOTION_SAMPLES[0].id);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [tactics, setTactics] = useState<EmotionalTacticResult[] | null>(null);
@@ -48,7 +75,7 @@ export function EmotionDetectorPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
           {t.emotions.title}
@@ -56,7 +83,34 @@ export function EmotionDetectorPage() {
         <p className="mt-1 text-sm text-[#B8C7CC]">{t.emotions.subtitle}</p>
       </div>
 
-      <div className="bg-[#1C2B32] border border-[#30434A] rounded-xl shadow-[0_6px_22px_rgba(0,0,0,0.25)] p-6 space-y-4">
+      {/* Curated Sample Prompt Selector */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {EMOTION_SAMPLES.map((sample) => {
+          const active = selectedSample === sample.id;
+          return (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => {
+                setText(sample.text);
+                setSelectedSample(sample.id);
+                setTactics(null);
+                setRiskScore(null);
+              }}
+              className={`text-left rounded-xl border p-3.5 transition-all duration-150 cursor-pointer ${
+                active
+                  ? 'bg-[#1C2B32] border-[#00C897]'
+                  : 'bg-[#17232B] border-[#30434A] hover:border-[#00A878]/60 hover:bg-[#1C2B32]/80'
+              }`}
+            >
+              <p className="text-xs font-semibold text-white">{sample.label}</p>
+              <p className="text-[11px] text-[#A7F3D0] mt-0.5">{sample.tag}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="bg-[#1C2B32] border border-[#30434A] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.28)] p-6 space-y-4">
         <div className="flex items-center justify-between gap-4">
           <label className="text-sm font-semibold text-white">
             {t.emotions.inputLabel}
@@ -65,7 +119,9 @@ export function EmotionDetectorPage() {
             type="button"
             onClick={() => {
               setText(SAMPLE_TEXT);
+              setSelectedSample(EMOTION_SAMPLES[0].id);
               setTactics(null);
+              setRiskScore(null);
             }}
             className="text-xs font-semibold text-[#A7F3D0] hover:underline cursor-pointer"
           >
@@ -76,9 +132,12 @@ export function EmotionDetectorPage() {
         <textarea
           rows={4}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setSelectedSample('');
+          }}
           placeholder={t.analyzer.inputPlaceholder}
-          className="w-full p-4 text-sm bg-[#17232B] border border-[#30434A] rounded-lg focus:outline-none focus:border-[#00C897] focus:bg-[#17232B]"
+          className="w-full p-4 text-sm text-white bg-[#17232B] border border-[#30434A] rounded-xl focus:outline-none focus:border-[#00C897] focus:bg-[#17232B] leading-relaxed"
         />
 
         {error && <p className="text-sm text-[#F87171]">{error}</p>}
@@ -88,7 +147,7 @@ export function EmotionDetectorPage() {
             type="button"
             onClick={handleDetect}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#00A878] text-[#101820] hover:bg-[#00C897] transition-all duration-200 shadow-[0_0_20px_rgba(0,168,120,0.22)] cursor-pointer disabled:opacity-60"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Brain className="w-4 h-4" />}
             <span>{loading ? t.analyzer.analyzing : t.emotions.detectBtn}</span>
