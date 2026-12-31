@@ -118,6 +118,39 @@ export interface Translations {
     recentScans: string;
     noScansYet: string;
     viewAll: string;
+    checklist: {
+      title: string;
+      subtitle: string;
+      progressLabel: string;
+      resetBtn: string;
+      yes: string;
+      no: string;
+      notSure: string;
+      riskTag: string;
+      cautionTag: string;
+      safeTag: string;
+      reminderTitle: string;
+      reminderText: string;
+      completePrompt: string;
+      summaryTitle: string;
+      riskyCount: string;
+      unsureCount: string;
+      safeCount: string;
+      flaggedTitle: string;
+      noFlagsNote: string;
+      recVerifyFirst: string;
+      recVerifyFirstDesc: string;
+      recBeCautious: string;
+      recBeCautiousDesc: string;
+      recReviewBeforePaying: string;
+      recReviewBeforePayingDesc: string;
+      questions: Array<{
+        id: string;
+        text: string;
+        riskExplanation: string;
+        unsureExplanation: string;
+      }>;
+    };
   };
   analyzer: {
     title: string;
@@ -506,6 +539,77 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       recentScans: 'Recent Scans',
       noScansYet: 'No scans saved yet. Run your first analysis to populate your dashboard.',
       viewAll: 'View all history',
+      checklist: {
+        title: 'Before You Pay – Safety Checklist',
+        subtitle: 'Pause and answer 7 quick checks before approving any UPI payment. No PIN, OTP, or password is ever requested.',
+        progressLabel: 'answered',
+        resetBtn: 'Reset Checklist',
+        yes: 'YES',
+        no: 'NO',
+        notSure: 'NOT SURE',
+        riskTag: 'Potential risk',
+        cautionTag: 'Needs check',
+        safeTag: 'Safer signal',
+        reminderTitle: 'Important UPI Safety Reminder',
+        reminderText: 'Receiving money generally does not require entering a UPI PIN. UPI Sentinel never asks for or collects your actual UPI PIN, OTP, or banking password.',
+        completePrompt: 'Answer all 7 questions to see your personalized pre-payment safety summary.',
+        summaryTitle: 'Pre-Payment Safety Summary',
+        riskyCount: 'Risky answers',
+        unsureCount: 'Not sure',
+        safeCount: 'Safer answers',
+        flaggedTitle: 'Answers that indicate potential risks',
+        noFlagsNote: 'No high-risk answers were selected, but always confirm the recipient name and amount inside your official UPI app before paying.',
+        recVerifyFirst: 'VERIFY FIRST',
+        recVerifyFirstDesc: 'Pause this payment. Multiple risk indicators or a sensitive-info request were flagged. Verify independently through an official channel or ask a trusted contact before proceeding.',
+        recBeCautious: 'BE CAUTIOUS',
+        recBeCautiousDesc: 'Some details are uncertain or risky. Confirm who is asking and why through a separate official method before transferring money.',
+        recReviewBeforePaying: 'REVIEW BEFORE PAYING',
+        recReviewBeforePayingDesc: 'Your answers show fewer warning signs, though this checklist cannot guarantee safety. Double-check the UPI name and exact amount inside your app.',
+        questions: [
+          {
+            id: 'know_recipient',
+            text: 'Do I personally know the recipient?',
+            riskExplanation: 'Paying an unknown person carries higher scam and mistaken-transfer risk.',
+            unsureExplanation: 'Confirm who actually owns the account before sending funds.',
+          },
+          {
+            id: 'verified_source',
+            text: 'Have I verified the recipient through an independent source?',
+            riskExplanation: 'Caller IDs, SMS headers, and chat profiles can be spoofed—verify via an official app or known phone number.',
+            unsureExplanation: 'Contact the person or business using a trusted number you already had.',
+          },
+          {
+            id: 'understand_reason',
+            text: 'Do I understand why I am making this payment?',
+            riskExplanation: 'Never approve a payment whose exact purpose or amount feels unclear or unexpected.',
+            unsureExplanation: 'Clarify the exact reason before opening your UPI app.',
+          },
+          {
+            id: 'pressured',
+            text: 'Is someone pressuring me to pay immediately?',
+            riskExplanation: 'Urgent deadlines and threats are classic pressure tactics meant to stop you from checking.',
+            unsureExplanation: 'Take a moment to pause; genuine payments can wait for verification.',
+          },
+          {
+            id: 'asked_secret',
+            text: 'Am I being asked to share my OTP, UPI PIN, or password?',
+            riskExplanation: 'Genuine banks and support teams never ask for your OTP, UPI PIN, or password. Do not share them.',
+            unsureExplanation: 'If you are unsure whether a request is asking for secrets, stop and verify officially.',
+          },
+          {
+            id: 'trusted_qr',
+            text: 'Am I scanning a QR code from a trusted source?',
+            riskExplanation: 'Scanning an untrusted QR code sends money out of your account—it is never needed to receive money.',
+            unsureExplanation: 'Avoid scanning forwarded QR codes from SMS, WhatsApp, or strangers.',
+          },
+          {
+            id: 'verified_claim',
+            text: 'Have I independently verified any refund, reward, or KYC request?',
+            riskExplanation: 'Fake refunds, prizes, and expired-KYC alerts are leading causes of UPI fraud.',
+            unsureExplanation: 'Check directly inside your official bank or merchant app before taking action.',
+          },
+        ],
+      },
     },
     analyzer: {
       title: 'AI Scam Message Analyzer',
@@ -879,6 +983,77 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       recentScans: 'சமீபத்திய ஸ்கேன்கள்',
       noScansYet: 'இன்னும் ஸ்கேன்கள் சேமிக்கப்படவில்லை.',
       viewAll: 'அனைத்து வரலாறு',
+      checklist: {
+        title: 'பணம் செலுத்தும் முன் – பாதுகாப்பு சரிபார்ப்புப் பட்டியல்',
+        subtitle: 'UPI கட்டணம் செலுத்தும் முன் இந்த 7 கேள்விகளுக்குப் பதிலளிக்கவும். PIN, OTP அல்லது கடவுச்சொல் ஒருபோதும் கேட்கப்படாது.',
+        progressLabel: 'பதிலளித்தவை',
+        resetBtn: 'மீட்டமை',
+        yes: 'ஆம்',
+        no: 'இல்லை',
+        notSure: 'உறுதியில்லை',
+        riskTag: 'ஆபத்து அறிகுறி',
+        cautionTag: 'சரிபார்ப்பு தேவை',
+        safeTag: 'பாதுகாப்பான பதில்',
+        reminderTitle: 'முக்கிய UPI பாதுகாப்பு நினைவூட்டல்',
+        reminderText: 'பணம் பெறுவதற்கு பொதுவாக UPI PIN உள்ளிடத் தேவையில்லை. UPI Sentinel உங்கள் உண்மையான UPI PIN, OTP அல்லது வங்கி கடவுச்சொல்லை ஒருபோதும் கேட்பதில்லை.',
+        completePrompt: 'உங்கள் தனிப்பட்ட பாதுகாப்பு சுருக்கத்தைப் பார்க்க 7 கேள்விகளுக்கும் பதிலளிக்கவும்.',
+        summaryTitle: 'கட்டணத்திற்கு முந்தைய பாதுகாப்பு சுருக்கம்',
+        riskyCount: 'ஆபத்தான பதில்கள்',
+        unsureCount: 'உறுதியில்லாதவை',
+        safeCount: 'பாதுகாப்பான பதில்கள்',
+        flaggedTitle: 'ஆபத்தைக் குறிக்கும் பதில்கள்',
+        noFlagsNote: 'அதிக ஆபத்து பதில்கள் எதுவும் இல்லை. இருப்பினும் பணம் அனுப்பும் முன் செயலியில் பெயர் மற்றும் தொகையைச் சரிபார்க்கவும்.',
+        recVerifyFirst: 'முதலில் சரிபார்க்கவும்',
+        recVerifyFirstDesc: 'இந்தக் கட்டணத்தை நிறுத்துங்கள். பல ஆபத்து அறிகுறிகள் அல்லது ரகசிய தகவல் கோரிக்கை கண்டறியப்பட்டது. அதிகாரப்பூர்வ வழியில் முதலில் உறுதிப்படுத்தவும்.',
+        recBeCautious: 'கவனமாக இருங்கள்',
+        recBeCautiousDesc: 'சில விவரங்கள் உறுதியில்லை அல்லது ஆபத்தானவை. பணம் அனுப்பும் முன் வேறு அதிகாரப்பூர்வ வழியில் சரிபார்க்கவும்.',
+        recReviewBeforePaying: 'செலுத்தும் முன் மதிப்பாய்வு செய்க',
+        recReviewBeforePayingDesc: 'குறைந்த எச்சரிக்கை அறிகுறிகளே உள்ளன; இருப்பினும் இது பாதுகாப்பு உத்தரவாதம் அல்ல. பெயர் மற்றும் தொகையை மீண்டும் சரிபார்க்கவும்.',
+        questions: [
+          {
+            id: 'know_recipient',
+            text: 'பெறுநரை எனக்கு நேரில் தெரியுமா?',
+            riskExplanation: 'தெரியாதவருக்கு பணம் அனுப்புவது மோசடி மற்றும் தவறான பரிமாற்ற அபாயத்தை அதிகரிக்கும்.',
+            unsureExplanation: 'கணக்கின் உண்மையான உரிமையாளரை உறுதிப்படுத்தவும்.',
+          },
+          {
+            id: 'verified_source',
+            text: 'வேறு அதிகாரப்பூர்வ வழியில் பெறுநரைச் சரிபார்த்தேனா?',
+            riskExplanation: 'அழைப்பு எண்களும் சுயவிவரங்களும் போலியாக இருக்கலாம்—தனியான அதிகாரப்பூர்வ வழியில் உறுதிப்படுத்தவும்.',
+            unsureExplanation: 'ஏற்கனவே தெரிந்த நம்பகமான எண்ணில் தொடர்பு கொண்டு சரிபார்க்கவும்.',
+          },
+          {
+            id: 'understand_reason',
+            text: 'நான் ஏன் இந்தப் பணத்தைச் செலுத்துகிறேன் என்பது புரிகிறதா?',
+            riskExplanation: 'காரணம் அல்லது தொகை தெளிவில்லாமல் இருக்கும்போது கட்டணத்தை அனுமதிக்க வேண்டாம்.',
+            unsureExplanation: 'UPI செயலியைத் திறக்கும் முன் சரியான காரணத்தை உறுதிப்படுத்தவும்.',
+          },
+          {
+            id: 'pressured',
+            text: 'யாராவது உடனடியாக பணம் செலுத்த அழுத்தம் தருகிறார்களா?',
+            riskExplanation: 'அவசர காலக்கெடு மற்றும் மிரட்டல் ஆகியவை சரிபார்ப்பதைத் தடுக்கப் பயன்படுத்தப்படுகின்றன.',
+            unsureExplanation: 'சிறிது நேரம் நிறுத்துங்கள்; உண்மையான கட்டணங்கள் சரிபார்ப்பிற்காகக் காத்திருக்கும்.',
+          },
+          {
+            id: 'asked_secret',
+            text: 'எனது OTP, UPI PIN அல்லது கடவுச்சொல்லைப் பகிரக் கேட்கிறார்களா?',
+            riskExplanation: 'உண்மையான வங்கிகள் ஒருபோதும் OTP, UPI PIN அல்லது கடவுச்சொல்லைக் கேட்பதில்லை. பகிர வேண்டாம்.',
+            unsureExplanation: 'ரகசிய தகவல் கேட்கப்படுகிறதா என சந்தேகம் இருந்தால் நிறுத்திவிட்டு அதிகாரப்பூர்வமாகச் சரிபார்க்கவும்.',
+          },
+          {
+            id: 'trusted_qr',
+            text: 'நம்பகமான இடத்திலிருந்து வந்த QR குறியீட்டை ஸ்கேன் செய்கிறேனா?',
+            riskExplanation: 'தெரியாத QR குறியீட்டை ஸ்கேன் செய்தால் பணம் வெளியேறும்; பணம் பெற QR தேவையில்லை.',
+            unsureExplanation: 'SMS அல்லது WhatsApp வழியே வந்த QR குறியீடுகளைத் தவிர்க்கவும்.',
+          },
+          {
+            id: 'verified_claim',
+            text: 'ரீபண்ட், பரிசு அல்லது KYC கோரிக்கையைத் தனியாகச் சரிபார்த்தேனா?',
+            riskExplanation: 'போலி ரீபண்ட், பரிசு மற்றும் KYC செய்திகள் முக்கிய UPI மோசடி வழிகளாகும்.',
+            unsureExplanation: 'அதிகாரப்பூர்வ வங்கி அல்லது வணிக செயலியில் நேரடியாகச் சரிபார்க்கவும்.',
+          },
+        ],
+      },
     },
     analyzer: {
       title: 'AI மோசடி செய்தி பகுப்பாய்வி',
@@ -1237,6 +1412,77 @@ export const TRANSLATIONS: Record<LangCode, Translations> = {
       recentScans: 'हाल के स्कैन',
       noScansYet: 'अभी कोई स्कैन सहेजा नहीं गया है।',
       viewAll: 'पूरा इतिहास देखें',
+      checklist: {
+        title: 'भुगतान से पहले – सुरक्षा चेकलिस्ट',
+        subtitle: 'किसी भी UPI भुगतान से पहले इन 7 सवालों के जवाब दें। आपका PIN, OTP या पासवर्ड कभी नहीं मांगा जाता।',
+        progressLabel: 'उत्तर दिए गए',
+        resetBtn: 'रीसेट करें',
+        yes: 'हाँ',
+        no: 'नहीं',
+        notSure: 'निश्चित नहीं',
+        riskTag: 'संभावित जोखिम',
+        cautionTag: 'जांच आवश्यक',
+        safeTag: 'सुरक्षित संकेत',
+        reminderTitle: 'महत्वपूर्ण UPI सुरक्षा अनुस्मारक',
+        reminderText: 'पैसे प्राप्त करने के लिए सामान्यतः UPI PIN दर्ज करने की आवश्यकता नहीं होती। UPI Sentinel कभी आपका वास्तविक UPI PIN, OTP या बैंकिंग पासवर्ड नहीं मांगता या सहेजता।',
+        completePrompt: 'अपना प्री-पेमेंट सुरक्षा सारांश देखने के लिए सभी 7 प्रश्नों के उत्तर दें।',
+        summaryTitle: 'भुगतान से पहले सुरक्षा सारांश',
+        riskyCount: 'जोखिमपूर्ण उत्तर',
+        unsureCount: 'अनिश्चित',
+        safeCount: 'सुरक्षित उत्तर',
+        flaggedTitle: 'संभावित जोखिम दिखाने वाले उत्तर',
+        noFlagsNote: 'कोई उच्च-जोखिम वाला उत्तर नहीं चुना गया, फिर भी भुगतान से पहले ऐप में प्राप्तकर्ता का नाम और राशि अवश्य जांचें।',
+        recVerifyFirst: 'पहले पुष्टि करें',
+        recVerifyFirstDesc: 'इस भुगतान को रोक दें। कई जोखिम संकेत या संवेदनशील जानकारी की मांग पाई गई है। किसी आधिकारिक माध्यम या भरोसेमंद व्यक्ति से पहले जांच करें।',
+        recBeCautious: 'सावधान रहें',
+        recBeCautiousDesc: 'कुछ विवरण अनिश्चित या जोखिमपूर्ण हैं। पैसे भेजने से पहले किसी अलग आधिकारिक तरीके से पुष्टि करें।',
+        recReviewBeforePaying: 'भुगतान से पहले समीक्षा करें',
+        recReviewBeforePayingDesc: 'कम चेतावनी संकेत हैं, पर यह चेकलिस्ट सुरक्षा की गारंटी नहीं देती। ऐप में UPI नाम और राशि की दोबारा जांच करें।',
+        questions: [
+          {
+            id: 'know_recipient',
+            text: 'क्या मैं प्राप्तकर्ता को व्यक्तिगत रूप से जानता हूँ?',
+            riskExplanation: 'अज्ञात व्यक्ति को भुगतान करने से धोखाधड़ी और गलत ट्रांसफर का जोखिम बढ़ जाता है।',
+            unsureExplanation: 'पैसे भेजने से पहले पुष्टि करें कि खाता वास्तव में किसका है।',
+          },
+          {
+            id: 'verified_source',
+            text: 'क्या मैंने किसी स्वतंत्र स्रोत से प्राप्तकर्ता की पुष्टि की है?',
+            riskExplanation: 'कॉलर आईडी, SMS और चैट प्रोफाइल फर्जी हो सकते हैं—अलग आधिकारिक माध्यम से जांचें।',
+            unsureExplanation: 'किसी पहले से ज्ञात भरोसेमंद नंबर पर संपर्क कर पुष्टि करें।',
+          },
+          {
+            id: 'understand_reason',
+            text: 'क्या मैं समझता हूँ कि मैं यह भुगतान क्यों कर रहा हूँ?',
+            riskExplanation: 'यदि उद्देश्य या राशि अस्पष्ट या अप्रत्याशित लगे तो भुगतान मंजूर न करें।',
+            unsureExplanation: 'UPI ऐप खोलने से पहले सही कारण स्पष्ट कर लें।',
+          },
+          {
+            id: 'pressured',
+            text: 'क्या कोई मुझ पर तुरंत भुगतान करने का दबाव डाल रहा है?',
+            riskExplanation: 'जल्दबाजी और धमकियां जांच रोकने के लिए इस्तेमाल की जाने वाली आम रणनीतियां हैं।',
+            unsureExplanation: 'एक पल रुकें; असली भुगतान पुष्टि के लिए प्रतीक्षा कर सकते हैं।',
+          },
+          {
+            id: 'asked_secret',
+            text: 'क्या मुझसे OTP, UPI PIN या पासवर्ड साझा करने को कहा जा रहा है?',
+            riskExplanation: 'असली बैंक और ग्राहक सेवा कभी आपका OTP, UPI PIN या पासवर्ड नहीं मांगते। साझा न करें।',
+            unsureExplanation: 'यदि संदेह हो कि गोपनीय जानकारी मांगी जा रही है, तो रुकें और आधिकारिक जांच करें।',
+          },
+          {
+            id: 'trusted_qr',
+            text: 'क्या मैं किसी विश्वसनीय स्रोत से मिले QR कोड को स्कैन कर रहा हूँ?',
+            riskExplanation: 'अविश्वसनीय QR कोड स्कैन करने से पैसे खाते से कटते हैं—पैसे पाने के लिए इसकी जरूरत नहीं होती।',
+            unsureExplanation: 'SMS, WhatsApp या अजनबियों से मिले QR कोड स्कैन न करें।',
+          },
+          {
+            id: 'verified_claim',
+            text: 'क्या मैंने किसी रिफंड, इनाम या केवाईसी अनुरोध की स्वतंत्र पुष्टि की है?',
+            riskExplanation: 'फर्जी रिफंड, इनाम और केवाईसी संदेश UPI धोखाधड़ी के प्रमुख कारण हैं।',
+            unsureExplanation: 'सीधे अपने आधिकारिक बैंक या मर्चेंट ऐप में जाकर जांचें।',
+          },
+        ],
+      },
     },
     analyzer: {
       title: 'AI स्कैम संदेश विश्लेषक',
